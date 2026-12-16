@@ -56,9 +56,20 @@ Modelli esterni usati per la modifica:
 - [Thingiverse 4598108](https://www.thingiverse.com/thing:4598108) — modello
   usato per la modifica dell'effector
 
-## Configurazione (`config/printer.cfg`)
+## Configurazione (`config/`)
 
-- Cinematica **delta**, `delta_radius: 106.5`, raggio di stampa 100 mm
+Sono presenti due file:
+
+| File | Descrizione |
+|---|---|
+| `printer.cfg` | Configurazione base (pinout Robin Nano V3.1, valori di taratura da ricalibrare) |
+| `printer-calibrato.cfg` | Configurazione **calibrata** con i valori salvati da Klipper: bed mesh 5×5, PID hotend/piano, frequenze input shaper (mzv 91.4 Hz X / ei 96.4 Hz Y), dati `delta_calibrate` ed `endstop_phase` |
+
+Caratteristiche comuni:
+
+- Cinematica **delta**, raggio di stampa 100 mm (`delta_radius` 106.5 in
+  `printer.cfg`; nel cfg calibrato la calibrazione delta è salvata in
+  `SAVE_CONFIG`)
 - 4× TMC2209 UART (`run_current` 0.8 A, stealthChop)
 - Probe su pin Z+ (`!PC4`), `z_offset` da ricalibrare con `PROBE_CALIBRATE`
 - Bed mesh 5×5 bicubica, caricata al boot (`LOAD_BED_MESH`)
@@ -66,9 +77,10 @@ Modelli esterni usati per la modifica:
 - Input shaping (ADXL) presente nel cfg ma commentato: da abilitare dopo la
   misura delle frequenze di risonanza
 
-> **Nota calibrazioni**: i valori di taratura (`delta_radius`, `angle`,
-> `position_endstop`, `z_offset`, PID) derivano dalla vecchia scheda e sono
-> da ricalibrare sulla nuova: `DELTA_CALIBRATE` → `PROBE_CALIBRATE` →
+> **Nota calibrazioni** (solo per `printer.cfg`): i valori di taratura
+> (`delta_radius`, `angle`, `position_endstop`, `z_offset`, PID) derivano
+> dalla vecchia scheda e sono da ricalibrare sulla nuova
+> (`printer-calibrato.cfg` contiene già i valori tarati): `DELTA_CALIBRATE` → `PROBE_CALIBRATE` →
 > `BED_SCREWS_ADJUST` / `BED_MESH_CALIBRATE` → PID (`M303`) → `SAVE_CONFIG`.
 
 ## Firmware (`firmware/klipper.bin`)
