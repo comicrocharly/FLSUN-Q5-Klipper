@@ -9,15 +9,11 @@ della originale Robin Nano v1.2 e diverse modifiche hardware.
 | Componente | Dettaglio |
 |---|---|
 | Scheda | **MKS Robin Nano V3.1** (STM32F407) — al posto della stock Robin Nano v1.2 (STM32F103) |
-| Driver | 4× **TMC2209** in UART mode (3 torri + estrusore), stealthChop |
+| Driver | 4× **TMC2209** in UART mode (3 torri + estrusore); torri tarate con **klipper_tmc_autotune** (plugin in [`plugins/`](plugins/)) |
 | Hotend | **TZ 2.0 v6** (stile V6) |
 | Estrusore | **HGX Lite V2 direct drive** |
-| Ventolaparte | **5015 Sunon MagLev** |
-| Ventola hotend | **4015 Sunon MagLev** |
-| Ventola vano elettronica | **60 mm Sunon MagLev** |
+| Ventole | Parte 5015, hotend 4015, vano elettronica 60 mm (Sunon MagLev) |
 | Input shaping | **ADXL accelerometer** (montaggio stampato, vedi sotto) |
-
-Tutte le ventole sono **Sunon MagLev**.
 
 ## Modifiche alla stampante
 
@@ -27,14 +23,12 @@ Tutte le ventole sono **Sunon MagLev**.
    `FLSUNQ5`.
 2. **Estrusore direct drive HGX Lite V2**: nuovo effector progettato/adattato
    (gabbia + supporto ventola 5015 stampati, vedi tabella modelli).
-3. **Raffreddamento parte**: ventola blower **5015** con supporto dedicato
-   stampato sull'effector.
-4. **Raffreddamento hotend**: ventola radiale **4015 Sunon MagLev**.
-5. **Vano elettronica**: ventola **60 mm** per il raffreddamento attivo del
+3. **Raffreddamento**: ventola blower 5015 sull'effector (supporto
+   stampato), ventola radiale 4015 per l'hotend e ventola 60 mm per il
    vano controlli.
-6. **Input shaping**: supporto **ADXL** stampato (due pezzi: `adlxmount_a`
+4. **Input shaping**: supporto **ADXL** stampato (due pezzi: `adlxmount_a`
    e `adlxmount_b`) per il sensore accelerometro.
-7. **Piedini/molline braccia**: stampati secondo il modello Printables
+5. **Piedini/molline braccia**: stampati secondo il modello Printables
    (link below).
 
 ## Modelli 3D
@@ -62,26 +56,30 @@ Sono presenti due file:
 
 | File | Descrizione |
 |---|---|
-| `printer.cfg` | Configurazione base (pinout Robin Nano V3.1, valori di taratura da ricalibrare) |
-| `printer-calibrato.cfg` | Configurazione **calibrata** con i valori salvati da Klipper: bed mesh 5×5, PID hotend/piano, frequenze input shaper (mzv 91.4 Hz X / ei 96.4 Hz Y), dati `delta_calibrate` ed `endstop_phase` |
+| `printer.cfg` | Configurazione completa e **tarata**: pinout Robin Nano V3.1, valori delta calibrati, `z_offset`, PID, input shaping (mzv 91.4 Hz X / ei 96.4 Hz Y), `endstop_phase`, bed mesh 5×5 incorporata e caricata al boot |
+| `printer-calibrato.cfg` | Versione storica con i valori salvati da Klipper (ora assorbiti in `printer.cfg`) |
 
 Caratteristiche comuni:
 
-- Cinematica **delta**, raggio di stampa 100 mm (`delta_radius` 106.5 in
-  `printer.cfg`; nel cfg calibrato la calibrazione delta è salvata in
-  `SAVE_CONFIG`)
-- 4× TMC2209 UART (`run_current` 0.8 A, stealthChop)
-- Probe su pin Z+ (`!PC4`), `z_offset` da ricalibrare con `PROBE_CALIBRATE`
-- Bed mesh 5×5 bicubica, caricata al boot (`LOAD_BED_MESH`)
+- Cinematica **delta**, raggio di stampa 100 mm (`delta_radius` 106.54 tarato)
+- 4× TMC2209 UART (torri 0.8 A con **autotune TMC**, goal `silent`; estrusore 0.55 A stealthChop)
+- Probe su pin Z+ (`!PC4`), `z_offset` 18.237 tarato
+- Bed mesh 5×5 (lagrange) tarata, incorporata nel cfg e caricata al boot
+  (`LOAD_BED_MESH`)
 - Macro `PAUSE` / `RESUME` / `CANCEL_PRINT`, `gcode_arcs`, `virtual_sdcard`
-- Input shaping (ADXL) presente nel cfg ma commentato: da abilitare dopo la
-  misura delle frequenze di risonanza
+- Input shaping abilitato (ADXL345 su PE10; frequenze misurate)
+- `endstop_phase` con fasi tarate per le tre torri
 
-> **Nota calibrazioni** (solo per `printer.cfg`): i valori di taratura
-> (`delta_radius`, `angle`, `position_endstop`, `z_offset`, PID) derivano
-> dalla vecchia scheda e sono da ricalibrare sulla nuova
-> (`printer-calibrato.cfg` contiene già i valori tarati): `DELTA_CALIBRATE` → `PROBE_CALIBRATE` →
-> `BED_SCREWS_ADJUST` / `BED_MESH_CALIBRATE` → PID (`M303`) → `SAVE_CONFIG`.
+> **Nota calibrazioni**: `printer.cfg` contiene già i valori tarati sulla
+> macchina; la ricalibrazione serve solo dopo modifiche hardware/meccaniche:
+> `DELTA_CALIBRATE` → `PROBE_CALIBRATE` → `BED_MESH_CALIBRATE` →
+> `SHAPER_CALIBRATE` → `ENDSTOP_PHASE_CALIBRATE` → PID (`M303`) → `SAVE_CONFIG`.
+
+## Plugin (`plugins/`)
+
+- [`klipper_tmc_autotune`](plugins/klipper_tmc_autotune) — estensione che calcola automaticamente i registri dei driver TMC dalle caratteristiche fisiche del motore (clone di [andrewmcgr/klipper_tmc_autotune](https://github.com/andrewmcgr/klipper_tmc_autotune)). In `printer.cfg` è attiva sulle tre torri con motore **FLSUN 42SHDC4047Z-23SY**: sezione `[motor_constants flsun-42shdc4047z-23sy]` (motore non presente nel database del plugin, definito a mano) + `[autotune_tmc stepper_a/b/c]` con goal `silent`.
+
+> **Requisito**: il plugin va installato anche nell'host Klipper in esecuzione (KlipperPocket su Android): `autotune_tmc.py`, `motor_constants.py` e `motor_database.cfg` devono trovarsi in `klippy/extras/` (script `install.sh` del repo). Se l'host non può caricare estensioni di terze parti, commentare le sezioni `[motor_constants]` e `[autotune_tmc]` in `printer.cfg`: la nota lì presente spiega come ripiegare sui soli `[tmc2209]`.
 
 ## Firmware (`firmware/klipper.bin`)
 
