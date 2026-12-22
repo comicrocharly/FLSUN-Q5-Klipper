@@ -64,7 +64,7 @@ External models used for the modifications:
 - [Arm spring — FLSUN Q5 (Printables)](https://www.printables.com/model/318513-arm-spring-flsun-q5) —
   springs/feet for the delta arms
 - [Thingiverse 4598108](https://www.thingiverse.com/thing:4598108) — model
-  used for the effector modification
+  to improve cooling of the electronics bay
 
 ## Configuration (`config/`)
 

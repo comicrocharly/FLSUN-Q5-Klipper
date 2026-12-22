@@ -66,7 +66,7 @@ Modelli esterni usati per la modifica:
 - [Arm spring — FLSUN Q5 (Printables)](https://www.printables.com/model/318513-arm-spring-flsun-q5) —
   molline/piedini per le braccia delta
 - [Thingiverse 4598108](https://www.thingiverse.com/thing:4598108) — modello
-  usato per la modifica dell'effector
+  per migliorare il raffreddamento del vano elettronica
 
 ## Configurazione (`config/`)
 
