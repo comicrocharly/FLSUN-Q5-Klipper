@@ -1,113 +1,127 @@
 # FLSUN Q5 — Klipper (MKS Robin Nano V3.1)
 
-Firmware **Klipper v0.14.0** e configurazione completa per la mia **FLSUN Q5**
-(stampante delta), con scheda di controllo **MKS Robin Nano V3.1** al posto
-della originale Robin Nano v1.2 e diverse modifiche hardware.
+[Italiano](README.it.md)
 
-## Componenti peculiari della build
+**Klipper v0.14.0** firmware and full configuration for my **FLSUN Q5**
+(a delta printer), running an **MKS Robin Nano V3.1** control board instead of
+the stock Robin Nano v1.2, plus several hardware modifications.
 
-| Componente | Dettaglio |
+## Key build components
+
+| Component | Detail |
 |---|---|
-| Scheda | **MKS Robin Nano V3.1** (STM32F407) — al posto della stock Robin Nano v1.2 (STM32F103) |
-| Driver | 4× **TMC2209** in UART mode (3 torri + estrusore); torri tarate con **klipper_tmc_autotune** (plugin in [`plugins/`](plugins/)) |
-| Hotend | **TZ 2.0 v6** (stile V6) |
-| Estrusore | **HGX Lite V2 direct drive** |
-| Ventole | Parte 5015, hotend 4015, vano elettronica 60 mm (Sunon MagLev) |
-| Input shaping | **ADXL accelerometer** (montaggio stampato, vedi sotto) |
+| Board | **MKS Robin Nano V3.1** (STM32F407) — replaces the stock Robin Nano v1.2 (STM32F103) |
+| Drivers | 4× **TMC2209** in UART mode (3 towers + extruder); towers tuned with **klipper_tmc_autotune** (plugin in [`plugins/`](plugins/)) |
+| Hotend | **TZ 2.0 v6** (V6 style) |
+| Extruder | **HGX Lite V2 direct drive** |
+| Fans | 5015 blower (part cooling), 4015 radial (hotend), 60 mm (electronics bay, Sunon MagLev) |
+| Input shaping | **ADXL accelerometer** (printed mount, see below) |
 
-## Modifiche alla stampante
+## Printer modifications
 
-1. **Scheda principale**: MKS Robin Nano V3.1 (STM32F407) al posto della
-   Robin Nano v1.2. Il pinout è stato interamente rimappato (vedi
-   `config/printer.cfg`); la USB CDC della V3.1 espone la seriale fissa
-   `FLSUNQ5`.
-2. **Estrusore direct drive HGX Lite V2**: nuovo effector progettato/adattato
-   (gabbia + supporto ventola 5015 stampati, vedi tabella modelli).
-3. **Raffreddamento**: ventola blower 5015 sull'effector (supporto
-   stampato), ventola radiale 4015 per l'hotend e ventola 60 mm per il
-   vano controlli.
-4. **Input shaping**: supporto **ADXL** stampato (due pezzi: `adlxmount_a`
-   e `adlxmount_b`) per il sensore accelerometro.
-5. **Piedini/molline braccia**: stampati secondo il modello Printables
-   (link below).
+1. **Main board**: MKS Robin Nano V3.1 (STM32F407) replaces the Robin Nano
+   v1.2. The pinout was fully remapped (see `config/printer.cfg`); the V3.1's
+   USB CDC exposes the fixed serial name `FLSUNQ5`.
+2. **HGX Lite V2 direct-drive extruder**: a new, redesigned/adapted effector
+   (printed cage + 5015 fan mount, see the models table below).
+3. **Cooling**: 5015 blower fan on the effector (printed mount), 4015 radial
+   fan for the hotend, and a 60 mm fan for the electronics bay.
+4. **Input shaping**: printed **ADXL** mount (two pieces: `adlxmount_a` and
+   `adlxmount_b`) for the accelerometer sensor.
+5. **Arm feet/springs**: printed following the Printables model (see
+   "External models" below).
 
-## Modelli 3D
+## 3D models
 
-### Effector HGX Lite V2 — versione aggiornata ([`models/HGXLiteV2_Effector/`](models/HGXLiteV2_Effector/))
+### HGX Lite V2 effector — updated version ([`models/HGXLiteV2_Effector/`](models/HGXLiteV2_Effector/))
 
-Pezzi stampati e file CAD sorgente (`.step`) dell'effector completo con
-estrusore **HGX Lite V2**, montaggio sonde/ADXL esterno e duct:
+Printed parts and CAD source files (`.step`) for the complete effector with
+the **HGX Lite V2** extruder, external probe/ADXL mount and duct:
 
-| File | Descrizione |
+| File | Description |
 |---|---|
-| `Cage_Adaptor.3mf` / `Cage_Adaptor.step` | Adattatore gabbia effector per estrusore HGX Lite V2 (`.3mf` stampato, `.step` CAD) |
-| `5015Fan_Support.3mf` | Supporto ventola 5015 per l'effector |
-| `ADLX_Probe_External_MountQ5_a.3mf` | Supporto esterno sonde/ADXL — pezzo A (stampato) |
-| `ADLX_Probe_External_MountQ5_b.3mf` | Supporto sonde ADXL — pezzo B (stampato) |
-| `ADLX_Probe_External_Mount.step` | CAD del supporto sonde/ADXL |
-| `ADLX_Pobe_External_MountQ5_a.step` | CAD supporto sonde/ADXL, variante A |
-| `ADLX_Pobe_External_MountQ5_b.step` | CAD supporto sonde/ADXL, variante B |
-| `DualSpaut_Duct.3mf` | Duct per erogazione doppia (stampato) |
-| `Duct_Dualspout.step` | CAD del duct dual spout |
+| `Cage_Adaptor.3mf` / `Cage_Adaptor.step` | Effector cage adapter for the HGX Lite V2 extruder (`.3mf` print-ready, `.step` CAD) |
+| `5015Fan_Support.3mf` | 5015 fan mount for the effector |
+| `ADLX_Probe_External_MountQ5_a.3mf` | External probe/ADXL mount — piece A (print-ready) |
+| `ADLX_Probe_External_MountQ5_b.3mf` | ADXL probe mount — piece B (print-ready) |
+| `ADLX_Probe_External_Mount.step` | CAD of the probe/ADXL mount |
+| `ADLX_Pobe_External_MountQ5_a.step` | CAD of the probe/ADXL mount, variant A |
+| `ADLX_Pobe_External_MountQ5_b.step` | CAD of the probe/ADXL mount, variant B |
+| `DualSpaut_Duct.3mf` | Dual-outlet duct (print-ready) |
+| `Duct_Dualspout.step` | CAD of the dual-spout duct |
 
-### Versioni precedenti ([`models/`](models/))
+### Earlier versions ([`models/`](models/))
 
-| File | Descrizione |
+| File | Description |
 |---|---|
-| `adlxmount_a.3mf` | Supporto ADXL accelerometer (pezzo A) per input shaping |
-| `adlxmount_b.3mf` | Supporto ADXL accelerometer (pezzo B) per input shaping |
-| `Q5_HGXLiteV2_Effector_5015FanSupport.3mf` | Supporto ventola 5015 per l'effector HGX Lite V2 |
-| `Q5_HGXLiteV2_Effector_Cage.3mf` | Gabbia effector per estrusore HGX Lite V2 |
+| `adlxmount_a.3mf` | ADXL accelerometer mount (piece A) for input shaping |
+| `adlxmount_b.3mf` | ADXL accelerometer mount (piece B) for input shaping |
+| `Q5_HGXLiteV2_Effector_5015FanSupport.3mf` | 5015 fan mount for the HGX Lite V2 effector |
+| `Q5_HGXLiteV2_Effector_Cage.3mf` | Effector cage for the HGX Lite V2 extruder |
 
-Modelli esterni usati per la modifica:
+External models used for the modifications:
 
 - [Arm spring — FLSUN Q5 (Printables)](https://www.printables.com/model/318513-arm-spring-flsun-q5) —
-  molline/piedini per le braccia delta
-- [Thingiverse 4598108](https://www.thingiverse.com/thing:4598108) — modello
-  usato per la modifica dell'effector
+  springs/feet for the delta arms
+- [Thingiverse 4598108](https://www.thingiverse.com/thing:4598108) — model
+  used for the effector modification
 
-## Configurazione (`config/`)
+## Configuration (`config/`)
 
-Sono presenti due file:
+Two files are included:
 
-| File | Descrizione |
+| File | Description |
 |---|---|
-| `printer.cfg` | Configurazione completa e **tarata**: pinout Robin Nano V3.1, valori delta calibrati, `z_offset`, PID, input shaping (mzv 91.4 Hz X / ei 96.4 Hz Y), `endstop_phase`, bed mesh 5×5 incorporata e caricata al boot |
-| `printer-calibrato.cfg` | Versione storica con i valori salvati da Klipper (ora assorbiti in `printer.cfg`) |
+| `printer.cfg` | Complete, **tuned** configuration: Robin Nano V3.1 pinout, calibrated delta values, `z_offset`, PID, input shaping (mzv 91.4 Hz X / ei 96.4 Hz Y), `endstop_phase`, embedded 5×5 bed mesh loaded at boot |
+| `printer-calibrato.cfg` | Historical version with the values saved by Klipper (now merged into `printer.cfg`) |
 
-Caratteristiche comuni:
+Common features:
 
-- Cinematica **delta**, raggio di stampa 100 mm (`delta_radius` 106.54 tarato)
-- 4× TMC2209 UART (torri 0.8 A con **autotune TMC**, goal `silent`; estrusore 0.55 A stealthChop)
-- Probe su pin Z+ (`!PC4`), `z_offset` 18.237 tarato
-- Bed mesh 5×5 (lagrange) tarata, incorporata nel cfg e caricata al boot
-  (`LOAD_BED_MESH`)
-- Macro `PAUSE` / `RESUME` / `CANCEL_PRINT`, `gcode_arcs`, `virtual_sdcard`
-- Input shaping abilitato (ADXL345 su PE10; frequenze misurate)
-- `endstop_phase` con fasi tarate per le tre torri
+- **Delta** kinematics, 100 mm print radius (`delta_radius` tuned to 106.54)
+- 4× TMC2209 UART (towers at 0.8 A with **TMC autotune**, goal `silent`;
+  extruder at 0.55 A stealthChop)
+- Probe on the Z+ pin (`!PC4`), `z_offset` tuned to 18.237
+- Calibrated 5×5 bed mesh (lagrange), embedded in the config and loaded at
+  boot (`LOAD_BED_MESH`)
+- `PAUSE` / `RESUME` / `CANCEL_PRINT` macros, `gcode_arcs`, `virtual_sdcard`
+- Input shaping enabled (ADXL345 on PE10; measured frequencies)
+- `endstop_phase` with tuned phases for all three towers
 
-> **Nota calibrazioni**: `printer.cfg` contiene già i valori tarati sulla
-> macchina; la ricalibrazione serve solo dopo modifiche hardware/meccaniche:
-> `DELTA_CALIBRATE` → `PROBE_CALIBRATE` → `BED_MESH_CALIBRATE` →
-> `SHAPER_CALIBRATE` → `ENDSTOP_PHASE_CALIBRATE` → PID (`M303`) → `SAVE_CONFIG`.
+> **Calibration note**: `printer.cfg` already contains the values tuned on
+> this machine; recalibration is only needed after hardware/mechanical
+> changes: `DELTA_CALIBRATE` → `PROBE_CALIBRATE` → `BED_MESH_CALIBRATE` →
+> `SHAPER_CALIBRATE` → `ENDSTOP_PHASE_CALIBRATE` → PID (`M303`) →
+> `SAVE_CONFIG`.
 
-## Plugin (`plugins/`)
+## Plugins (`plugins/`)
 
-- [`klipper_tmc_autotune`](plugins/klipper_tmc_autotune) — estensione che calcola automaticamente i registri dei driver TMC dalle caratteristiche fisiche del motore (clone di [andrewmcgr/klipper_tmc_autotune](https://github.com/andrewmcgr/klipper_tmc_autotune)). In `printer.cfg` è attiva sulle tre torri con motore **FLSUN 42SHDC4047Z-23SY**: sezione `[motor_constants flsun-42shdc4047z-23sy]` (motore non presente nel database del plugin, definito a mano) + `[autotune_tmc stepper_a/b/c]` con goal `silent`.
+- [`klipper_tmc_autotune`](plugins/klipper_tmc_autotune) — extension that
+  automatically computes TMC driver registers from the motor's physical
+  characteristics (clone of [andrewmcgr/klipper_tmc_autotune](https://github.com/andrewmcgr/klipper_tmc_autotune)).
+  It is enabled in `printer.cfg` on the three towers with the **FLSUN
+  42SHDC4047Z-23SY** motor: a `[motor_constants flsun-42shdc4047z-23sy]`
+  section (the motor is not in the plugin database, so it is defined by hand)
+  plus `[autotune_tmc stepper_a/b/c]` with goal `silent`.
 
-> **Requisito**: il plugin va installato anche nell'host Klipper in esecuzione (KlipperPocket su Android): `autotune_tmc.py`, `motor_constants.py` e `motor_database.cfg` devono trovarsi in `klippy/extras/` (script `install.sh` del repo). Se l'host non può caricare estensioni di terze parti, commentare le sezioni `[motor_constants]` e `[autotune_tmc]` in `printer.cfg`: la nota lì presente spiega come ripiegare sui soli `[tmc2209]`.
+> **Requirement**: the plugin must also be installed on the Klipper host that
+> runs Klipper (KlipperPocket on Android): `autotune_tmc.py`,
+> `motor_constants.py` and `motor_database.cfg` must live in `klippy/extras/`
+> (use the repo's `install.sh` script). If the host cannot load third-party
+> extensions, comment out the `[motor_constants]` and `[autotune_tmc]`
+> sections in `printer.cfg`; the note there explains how to fall back to plain
+> `[tmc2209]` sections.
 
 ## Firmware (`firmware/klipper.bin`)
 
 - **Klipper v0.14.0**, target **STM32F407** (MKS Robin Nano V3.1)
-- Bootloader 48 KiB, USB CDC nativo su PA11/PA12
-- Porta: `/dev/serial/by-id/usb-Klipper_stm32f407xx_FLSUNQ5-if00`
+- 48 KiB bootloader, native USB CDC on PA11/PA12
+- Port: `/dev/serial/by-id/usb-Klipper_stm32f407xx_FLSUNQ5-if00`
 
-Per flashare: copia `klipper.bin` su una scheda SD FAT32, inseriscila nella
-Robin Nano V3.1 e accendi la stampante (oppure usa lo strumento di flash MKS).
+To flash: copy `klipper.bin` to a FAT32 SD card, insert it into the Robin Nano
+V3.1 and power on the printer (or use the MKS flashing tool).
 
-## Riferimenti
+## References
 
 - [Klipper](https://www.klipper3d.org/) — firmware
-- [Config di riferimento FLSUN Q5](https://www.klipper3d.org/Config_Reference.html)
-  (pin mapping di partenza: `printer-flsun-q5-2020.cfg`)
+- [FLSUN Q5 reference config](https://www.klipper3d.org/Config_Reference.html)
+  (starting pin mapping: `printer-flsun-q5-2020.cfg`)
