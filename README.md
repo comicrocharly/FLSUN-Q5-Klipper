@@ -35,20 +35,16 @@ the stock Robin Nano v1.2, plus several hardware modifications.
 
 ### HGX Lite V2 effector — updated version ([`models/HGXLiteV2_Effector/`](models/HGXLiteV2_Effector/))
 
-Printed parts and CAD source files (`.step`) for the complete effector with
-the **HGX Lite V2** extruder, external probe/ADXL mount and duct:
+Printed parts for the complete effector with the **HGX Lite V2** extruder,
+external probe/ADXL mount and duct:
 
 | File | Description |
 |---|---|
-| `Cage_Adaptor.3mf` / `Cage_Adaptor.step` | Effector cage adapter for the HGX Lite V2 extruder (`.3mf` print-ready, `.step` CAD) |
+| `Cage_Adaptor.3mf` | Effector cage adapter for the HGX Lite V2 extruder |
 | `5015Fan_Support.3mf` | 5015 fan mount for the effector |
-| `ADLX_Probe_External_MountQ5_a.3mf` | External probe/ADXL mount — piece A (print-ready) |
-| `ADLX_Probe_External_MountQ5_b.3mf` | ADXL probe mount — piece B (print-ready) |
-| `ADLX_Probe_External_Mount.step` | CAD of the probe/ADXL mount |
-| `ADLX_Pobe_External_MountQ5_a.step` | CAD of the probe/ADXL mount, variant A |
-| `ADLX_Pobe_External_MountQ5_b.step` | CAD of the probe/ADXL mount, variant B |
-| `DualSpaut_Duct.3mf` | Dual-outlet duct (print-ready) |
-| `Duct_Dualspout.step` | CAD of the dual-spout duct |
+| `ADLX_Probe_External_MountQ5_a.3mf` | External probe/ADXL mount — piece A |
+| `ADLX_Probe_External_MountQ5_b.3mf` | ADXL probe mount — piece B |
+| `DualSpaut_Duct.3mf` | Dual-outlet duct |
 
 ### Earlier versions ([`models/`](models/))
 

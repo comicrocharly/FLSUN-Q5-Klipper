@@ -37,20 +37,16 @@ della originale Robin Nano v1.2 e diverse modifiche hardware.
 
 ### Effector HGX Lite V2 — versione aggiornata ([`models/HGXLiteV2_Effector/`](models/HGXLiteV2_Effector/))
 
-Pezzi stampati e file CAD sorgente (`.step`) dell'effector completo con
-estrusore **HGX Lite V2**, montaggio sonde/ADXL esterno e duct:
+Pezzi stampati dell'effector completo con estrusore **HGX Lite V2**,
+montaggio sonde/ADXL esterno e duct:
 
 | File | Descrizione |
 |---|---|
-| `Cage_Adaptor.3mf` / `Cage_Adaptor.step` | Adattatore gabbia effector per estrusore HGX Lite V2 (`.3mf` stampato, `.step` CAD) |
+| `Cage_Adaptor.3mf` | Adattatore gabbia effector per estrusore HGX Lite V2 |
 | `5015Fan_Support.3mf` | Supporto ventola 5015 per l'effector |
-| `ADLX_Probe_External_MountQ5_a.3mf` | Supporto esterno sonde/ADXL — pezzo A (stampato) |
-| `ADLX_Probe_External_MountQ5_b.3mf` | Supporto sonde ADXL — pezzo B (stampato) |
-| `ADLX_Probe_External_Mount.step` | CAD del supporto sonde/ADXL |
-| `ADLX_Pobe_External_MountQ5_a.step` | CAD supporto sonde/ADXL, variante A |
-| `ADLX_Pobe_External_MountQ5_b.step` | CAD supporto sonde/ADXL, variante B |
-| `DualSpaut_Duct.3mf` | Duct per erogazione doppia (stampato) |
-| `Duct_Dualspout.step` | CAD del duct dual spout |
+| `ADLX_Probe_External_MountQ5_a.3mf` | Supporto esterno sonde/ADXL — pezzo A |
+| `ADLX_Probe_External_MountQ5_b.3mf` | Supporto sonde ADXL — pezzo B |
+| `DualSpaut_Duct.3mf` | Duct per erogazione doppia |
 
 ### Versioni precedenti ([`models/`](models/))
 
