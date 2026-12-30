@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render top / front / side views of every model in models/.
+"""Render top / front / side views of every .3mf model in models/.
 
 Usage:
     python3 scripts/render_models.py [models_dir] [out_dir]
@@ -8,10 +8,10 @@ Outputs PNGs under <out_dir>/<slug>/{top,front,side}.png where <slug> is
 the model filename (including extension, e.g. cage-adaptor-3mf),
 lowercased with non-alphanumerics replaced by '-'.
 
-.3mf files are parsed directly from their 3D XML (no external mesh
-library needed); .step files are tessellated with CadQuery (OCCT).
-Rendering is a painter's-algorithm flat-shaded rasterizer on PIL --
-no GPU / X server required.
+Only .3mf files are rendered (the print-ready models); .step CAD
+sources are skipped. .3mf files are parsed directly from their 3D
+XML (no external mesh library needed). Rendering is a painter's-
+algorithm flat-shaded rasterizer on PIL -- no GPU / X server required.
 """
 
 import math
@@ -114,42 +114,6 @@ def parse_3mf(path: Path):
     return np.concatenate(all_verts), np.concatenate(all_faces)
 
 
-def load_step(path: Path, tolerance=0.4):
-    import cadquery as cq
-
-    shape = cq.importers.importStep(str(path))
-    solids = []
-    for val in shape.vals():
-        solids.extend(val.Solids() if hasattr(val, "Solids") else [val])
-    # Some STEP exports contain duplicate instances of a part placed far
-    # from the main assembly (e.g. >100 mm away). Keep only solids in the
-    # main cluster: within 50 mm of the largest solid's bounding box.
-    if len(solids) > 1:
-        largest = max(solids, key=lambda s: s.Volume())
-        bb = largest.BoundingBox()
-        kept = []
-        for solid in solids:
-            sbb = solid.BoundingBox()
-            gaps = max(
-                bb.xmin - sbb.xmax, sbb.xmin - bb.xmax,
-                bb.ymin - sbb.ymax, sbb.ymin - bb.ymax,
-                bb.zmin - sbb.zmax, sbb.zmin - bb.zmax,
-            )
-            if gaps <= 50.0:
-                kept.append(solid)
-        solids = kept
-    verts_all, faces_all = [], []
-    offset = 0
-    for solid in solids:
-        verts, tris = solid.tessellate(tolerance)
-        if not verts:
-            continue
-        verts_all.append(np.array([[v.x, v.y, v.z] for v in verts], dtype=float))
-        faces_all.append(np.array(tris, dtype=np.int64) + offset)
-        offset += len(verts)
-    return np.concatenate(verts_all), np.concatenate(faces_all)
-
-
 def decimate(verts, faces, max_faces=60000):
     """Vertex-cluster decimation: merge vertices in the same grid cell.
 
@@ -217,17 +181,14 @@ def main():
     out_dir = Path(sys.argv[2]) if len(sys.argv) > 2 else Path("docs/images/models")
     files = sorted(
         p for p in models_dir.iterdir()
-        if p.suffix.lower() in (".3mf", ".step") and p.is_file()
+        if p.suffix.lower() == ".3mf" and p.is_file()
     )
     for path in files:
         slug = slugify(path.name)
         dest = out_dir / slug
         dest.mkdir(parents=True, exist_ok=True)
         t0 = time.time()
-        if path.suffix.lower() == ".3mf":
-            verts, faces = parse_3mf(path)
-        else:
-            verts, faces = load_step(path)
+        verts, faces = parse_3mf(path)
         verts, faces = decimate(verts, faces, max_faces=10_000_000)
         print(f"{path.name}: {len(verts)} verts, {len(faces)} faces "
               f"(loaded+decimated in {time.time() - t0:.1f}s)", flush=True)
