@@ -6,7 +6,9 @@ Usage:
 
 Outputs PNGs under <out_dir>/<slug>/{top,front,side}.png where <slug> is
 the model filename (including extension, e.g. cage-adaptor-3mf),
-lowercased with non-alphanumerics replaced by '-'.
+lowercased with non-alphanumerics replaced by '-'. Each view is taken
+from a slightly angled (perspective) camera position, not perfectly
+orthographic.
 
 Only .3mf files are rendered (the print-ready models); .step CAD
 sources are skipped. .3mf files are parsed directly from their 3D
@@ -142,16 +144,25 @@ def decimate(verts, faces, max_faces=60000):
     return np.array(new_verts), faces[keep]
 
 
-# view: (u_axis, v_axis, w_axis) -- screen-right, screen-up, away-from-camera
-VIEWS = {
-    "top": ((1, 0, 0), (0, 1, 0), (0, 0, -1)),      # looking down -Z
-    "front": ((1, 0, 0), (0, 0, 1), (0, 1, 0)),     # looking along +Y
-    "side": ((0, 1, 0), (0, 0, 1), (-1, 0, 0)),    # looking along -X
+# Camera offset direction (from the object toward the camera) per view.
+# Each view is taken from a slightly angled position so the model shows
+# perspective detail instead of a perfectly flat orthographic projection.
+CAMERA = {
+    "top": (0.5, -0.5, 1.0),      # above, slightly from the front-right
+    "front": (0.5, -1.0, 0.45),   # from the front, slightly right and above
+    "side": (1.0, 0.5, 0.45),     # from the side, slightly from the front
 }
 
 
 def render_view(verts, faces, view, out_path: Path):
-    u, v, w = VIEWS[view]
+    cam = np.array(CAMERA[view], dtype=float)
+    cam /= np.linalg.norm(cam)
+    w = -cam  # into the scene
+    up = np.array([0.0, 0.0, 1.0])
+    v = up - (up @ w) * w
+    v /= np.linalg.norm(v)
+    u = np.cross(w, v)
+    u /= np.linalg.norm(u)
     center = (verts.min(axis=0) + verts.max(axis=0)) / 2.0
     rel = verts - center
     extent_u = rel @ np.array(u, dtype=float)

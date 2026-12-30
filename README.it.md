@@ -63,23 +63,20 @@ plugins/   (non tracciato — vedi “Plugin”)
 ## Modelli 3D
 
 La cartella `models/` contiene i pezzi effector HGX Lite V2 in una
-sola cartella piatta: 7 file `.3mf` pronti per la stampa e 9 sorgenti
+sola cartella piatta: 5 file `.3mf` pronti per la stampa e 7 sorgenti
 CAD `.step`. Ogni file `.3mf` ha tre viste renderizzate — dall'alto,
-frontale e laterale — in `docs/images/models/<slug>/`; la galleria qui
-sotto mostra la vista frontale di ogni modello `.3mf`: facendo clic
-su una miniatura si scarica il file del modello. Per rigenerare le
-viste: `python3 scripts/render_models.py`.
+frontale e laterale — ciascuna presa da una angolazione prospettica
+leggermente inclinata, in `docs/images/models/<slug>/`. La galleria
+qui sotto mostra la vista frontale dei quattro modelli `.3mf` in
+evidenza (supporto ventola, montaggio sonde B, adattatore gabbia e
+duct V3): facendo clic su una miniatura si scarica il file del modello.
+Per rigenerare le viste: `python3 scripts/render_models.py`.
 
 <table>
 <tr>
 <td align="center"><a href="models/5015Fan_Support.3mf"><img src="docs/images/models/5015fan-support-3mf/front.png" width="150" alt="5015Fan_Support.3mf — vista frontale"></a><br><code>5015Fan_Support.3mf</code></td>
-<td align="center"><a href="models/ADLX_Probe_External_MountQ5_a.3mf"><img src="docs/images/models/adlx-probe-external-mountq5-a-3mf/front.png" width="150" alt="ADLX_Probe_External_MountQ5_a.3mf — vista frontale"></a><br><code>ADLX_Probe_External_MountQ5_a.3mf</code></td>
 <td align="center"><a href="models/ADLX_Probe_External_MountQ5_b.3mf"><img src="docs/images/models/adlx-probe-external-mountq5-b-3mf/front.png" width="150" alt="ADLX_Probe_External_MountQ5_b.3mf — vista frontale"></a><br><code>ADLX_Probe_External_MountQ5_b.3mf</code></td>
 <td align="center"><a href="models/Cage_Adaptor.3mf"><img src="docs/images/models/cage-adaptor-3mf/front.png" width="150" alt="Cage_Adaptor.3mf — vista frontale"></a><br><code>Cage_Adaptor.3mf</code></td>
-</tr>
-<tr>
-<td align="center"><a href="models/DualSpaut_Duct.3mf"><img src="docs/images/models/dualspaut-duct-3mf/front.png" width="150" alt="DualSpaut_Duct.3mf — vista frontale"></a><br><code>DualSpaut_Duct.3mf</code></td>
-<td align="center"><a href="models/DualSpaut_Duct_V2.3mf"><img src="docs/images/models/dualspaut-duct-v2-3mf/front.png" width="150" alt="DualSpaut_Duct_V2.3mf — vista frontale"></a><br><code>DualSpaut_Duct_V2.3mf</code></td>
 <td align="center"><a href="models/DualSpaut_Duct_V3.3mf"><img src="docs/images/models/dualspaut-duct-v3-3mf/front.png" width="150" alt="DualSpaut_Duct_V3.3mf — vista frontale"></a><br><code>DualSpaut_Duct_V3.3mf</code></td>
 </tr>
 </table>
@@ -92,9 +89,7 @@ viste: `python3 scripts/render_models.py`.
 | `ADLX_Probe_External_MountQ5_a.3mf` | Montaggio esterno sonde/ADXL — pezzo A |
 | `ADLX_Probe_External_MountQ5_b.3mf` | Montaggio esterno sonde/ADXL — pezzo B |
 | `Cage_Adaptor.3mf` | Adattatore gabbia effector per estrusore HGX Lite V2 |
-| `DualSpaut_Duct.3mf` | Duct a doppia uscita, versione originale (ortografia del nome com'era nella sorgente) |
-| `DualSpaut_Duct_V2.3mf` | Duct a doppia uscita, V2 |
-| `DualSpaut_Duct_V3.3mf` | Duct a doppia uscita, V3 |
+| `DualSpaut_Duct_V3.3mf` | Duct a doppia uscita, V3 (ortografia del nome com'era nella sorgente) |
 
 ### Sorgenti CAD (`.step`)
 
@@ -105,8 +100,6 @@ viste: `python3 scripts/render_models.py`.
 | `ADLX_Probe_External_Mount.step` | Montaggio esterno sonde/ADXL, pezzo A |
 | `ADLX_Probe_External_Mount_b.step` | Montaggio esterno sonde/ADXL, pezzo B |
 | `Cage_Adaptor.step` | Adattatore gabbia effector |
-| `Duct_Dualspout.step` | Duct a doppia uscita, versione originale |
-| `Duct_Dualspout_v2.step` | Duct a doppia uscita, V2 |
 | `Duct_Dualspout_v3.step` | Duct a doppia uscita, V3 |
 | `Effector_Cage_Adaptor_HGXLITE2_duct_dualspout_CFD_Ver.step` | Adattatore gabbia effector con duct a doppia uscita, versione CFD |
 
