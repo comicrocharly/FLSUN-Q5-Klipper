@@ -355,8 +355,8 @@ CAMERA = {
 }
 
 # Per-model view overrides: (slug, view) -> (rot_x_deg, rot_y_deg).
-# The duct gallery photo is shown rotated 25 deg on X and 90 deg on Y.
-VIEW_ROTATIONS = {("dualspaut-duct-v3-3mf", "front"): (25.0, 90.0)}
+# The duct gallery photo is shown rotated 30 deg on X and -90 deg on Y.
+VIEW_ROTATIONS = {("dualspaut-duct-v3-3mf", "front"): (30.0, -90.0)}
 
 
 def render_meshes(meshes, view, out_path: Path, rotation=(0.0, 0.0)):
@@ -455,9 +455,9 @@ def render_assembly(path: Path, out_dir: Path):
     """Render top/front/side views of a single .step assembly file.
 
     Each solid is coloured with the presentation colour stored in the
-    STEP file. The front view is turned 200 deg about the vertical
+    STEP file. The front view is turned 180 deg about the vertical
     (Z) axis so the camera sees the front of the effector instead of
-    its back, while the model stays upright. If a sibling
+    its back, and tilted -20 deg on X. If a sibling
     Duct_Dualspout_v3.step exists (same coordinate system, hanging
     below the plate) it is merged into the assembly.
     """
@@ -480,7 +480,7 @@ def render_assembly(path: Path, out_dir: Path):
           f"(tessellated+decimated in {time.time() - t0:.1f}s)", flush=True)
     for view in ("top", "front", "side"):
         t1 = time.time()
-        rotation = (0.0, 0.0, 200.0) if view == "front" else (0.0, 0.0)
+        rotation = (-20.0, 0.0, 180.0) if view == "front" else (0.0, 0.0)
         render_meshes(meshes, view, dest / f"{view}.png", rotation=rotation)
         print(f"  {view}: {time.time() - t1:.1f}s", flush=True)
 
