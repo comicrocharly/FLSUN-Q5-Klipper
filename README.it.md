@@ -24,8 +24,9 @@ stampate.
 config/    printer.cfg            ← configurazione attuale, tarata
            printer-calibrato.cfg  ← versione calibrata precedente
 firmware/  klipper.bin            ← Klipper v0.14.0 precompilato (STM32F407)
-models/    HGXLiteV2_Effector/   ← pezzi effector attuali (.3mf + CAD .step)
-           *.3mf                 ← pezzi ADXL / effector precedenti
+models/    *.3mf + *.step         ← pezzi effector HGX Lite V2 (cartella piatta)
+docs/images/models/               ← viste dall'alto / frontale / laterale di ogni modello
+scripts/   render_models.py      ← rigenera le viste dei modelli
 plugins/   (non tracciato — vedi “Plugin”)
 ```
 
@@ -54,37 +55,72 @@ plugins/   (non tracciato — vedi “Plugin”)
 3. **Raffreddamento**: blower 5015 sull'effector (supporto stampato),
    ventola radiale 4015 per l'hotend e ventola 60 mm per il vano
    elettronica.
-4. **Input shaping**: supporto **ADXL345** stampato. La versione
-   attuale è il montaggio esterno in `models/HGXLiteV2_Effector/`; i
-   pezzi precedenti `adlxmount_a` / `adlxmount_b` in `models/` sono
-   stati sostituiti da quello.
+4. **Input shaping**: supporto **ADXL345** stampato, montaggio esterno
+   sonde/ADXL in `models/` (vedi i modelli sotto).
 5. **Piedini/molline braccia**: stampati dal modello Printables
    esterno sotto (non incluso in questo repo).
 
 ## Modelli 3D
 
-### Effector HGX Lite V2 — versione attuale ([`models/HGXLiteV2_Effector/`](models/HGXLiteV2_Effector/))
+La cartella `models/` contiene i pezzi effector HGX Lite V2 in una
+sola cartella piatta (16 file). Ogni modello ha tre viste renderizzate
+— dall'alto, frontale e laterale — in `docs/images/models/<slug>/`.
+La galleria qui sotto mostra la vista frontale di ogni modello:
+facendo clic su una miniatura si scarica il file del modello.
+Per rigenerare le viste: `python3 scripts/render_models.py`.
 
-Solo file `.3mf` pronti per la stampa. Le sorgenti CAD `.step` di
-questi pezzi (6 file, ~227 MB in totale) sono conservate nella stessa
-cartella ma non sono elencate qui: stampare dai file `.3mf`.
+<table>
+<tr>
+<td align="center"><a href="models/5015Fan_Support.3mf"><img src="docs/images/models/5015fan-support-3mf/front.png" width="150" alt="5015Fan_Support.3mf — vista frontale"></a><br><code>5015Fan_Support.3mf</code></td>
+<td align="center"><a href="models/ADLX_Pobe_External_MountQ5_a.step"><img src="docs/images/models/adlx-pobe-external-mountq5-a-step/front.png" width="150" alt="ADLX_Pobe_External_MountQ5_a.step — vista frontale"></a><br><code>ADLX_Pobe_External_MountQ5_a.step</code></td>
+<td align="center"><a href="models/ADLX_Pobe_External_MountQ5_b.step"><img src="docs/images/models/adlx-pobe-external-mountq5-b-step/front.png" width="150" alt="ADLX_Pobe_External_MountQ5_b.step — vista frontale"></a><br><code>ADLX_Pobe_External_MountQ5_b.step</code></td>
+<td align="center"><a href="models/ADLX_Probe_External_Mount.step"><img src="docs/images/models/adlx-probe-external-mount-step/front.png" width="150" alt="ADLX_Probe_External_Mount.step — vista frontale"></a><br><code>ADLX_Probe_External_Mount.step</code></td>
+</tr>
+<tr>
+<td align="center"><a href="models/ADLX_Probe_External_Mount_b.step"><img src="docs/images/models/adlx-probe-external-mount-b-step/front.png" width="150" alt="ADLX_Probe_External_Mount_b.step — vista frontale"></a><br><code>ADLX_Probe_External_Mount_b.step</code></td>
+<td align="center"><a href="models/ADLX_Probe_External_MountQ5_a.3mf"><img src="docs/images/models/adlx-probe-external-mountq5-a-3mf/front.png" width="150" alt="ADLX_Probe_External_MountQ5_a.3mf — vista frontale"></a><br><code>ADLX_Probe_External_MountQ5_a.3mf</code></td>
+<td align="center"><a href="models/ADLX_Probe_External_MountQ5_b.3mf"><img src="docs/images/models/adlx-probe-external-mountq5-b-3mf/front.png" width="150" alt="ADLX_Probe_External_MountQ5_b.3mf — vista frontale"></a><br><code>ADLX_Probe_External_MountQ5_b.3mf</code></td>
+<td align="center"><a href="models/Cage_Adaptor.3mf"><img src="docs/images/models/cage-adaptor-3mf/front.png" width="150" alt="Cage_Adaptor.3mf — vista frontale"></a><br><code>Cage_Adaptor.3mf</code></td>
+</tr>
+<tr>
+<td align="center"><a href="models/Cage_Adaptor.step"><img src="docs/images/models/cage-adaptor-step/front.png" width="150" alt="Cage_Adaptor.step — vista frontale"></a><br><code>Cage_Adaptor.step</code></td>
+<td align="center"><a href="models/DualSpaut_Duct.3mf"><img src="docs/images/models/dualspaut-duct-3mf/front.png" width="150" alt="DualSpaut_Duct.3mf — vista frontale"></a><br><code>DualSpaut_Duct.3mf</code></td>
+<td align="center"><a href="models/DualSpaut_Duct_V2.3mf"><img src="docs/images/models/dualspaut-duct-v2-3mf/front.png" width="150" alt="DualSpaut_Duct_V2.3mf — vista frontale"></a><br><code>DualSpaut_Duct_V2.3mf</code></td>
+<td align="center"><a href="models/DualSpaut_Duct_V3.3mf"><img src="docs/images/models/dualspaut-duct-v3-3mf/front.png" width="150" alt="DualSpaut_Duct_V3.3mf — vista frontale"></a><br><code>DualSpaut_Duct_V3.3mf</code></td>
+</tr>
+<tr>
+<td align="center"><a href="models/Duct_Dualspout.step"><img src="docs/images/models/duct-dualspout-step/front.png" width="150" alt="Duct_Dualspout.step — vista frontale"></a><br><code>Duct_Dualspout.step</code></td>
+<td align="center"><a href="models/Duct_Dualspout_v2.step"><img src="docs/images/models/duct-dualspout-v2-step/front.png" width="150" alt="Duct_Dualspout_v2.step — vista frontale"></a><br><code>Duct_Dualspout_v2.step</code></td>
+<td align="center"><a href="models/Duct_Dualspout_v3.step"><img src="docs/images/models/duct-dualspout-v3-step/front.png" width="150" alt="Duct_Dualspout_v3.step — vista frontale"></a><br><code>Duct_Dualspout_v3.step</code></td>
+<td align="center"><a href="models/Effector_Cage_Adaptor_HGXLITE2_duct_dualspout_CFD_Ver.step"><img src="docs/images/models/effector-cage-adaptor-hgxlite2-duct-dualspout-cfd-ver-step/front.png" width="150" alt="Effector_Cage_Adaptor_HGXLITE2_duct_dualspout_CFD_Ver.step — vista frontale"></a><br><code>Effector_Cage_Adaptor_HGXLITE2_duct_dualspout_CFD_Ver.step</code></td>
+</tr>
+</table>
+
+### File `.3mf` pronti per la stampa
 
 | File | Descrizione |
 |---|---|
-| `Cage_Adaptor.3mf` | Adattatore gabbia effector per estrusore HGX Lite V2 |
 | `5015Fan_Support.3mf` | Supporto ventola 5015 per l'effector |
 | `ADLX_Probe_External_MountQ5_a.3mf` | Montaggio esterno sonde/ADXL — pezzo A |
 | `ADLX_Probe_External_MountQ5_b.3mf` | Montaggio esterno sonde/ADXL — pezzo B |
-| `DualSpaut_Duct.3mf` | Duct a doppia uscita (ortografia del nome com'era nella sorgente) |
+| `Cage_Adaptor.3mf` | Adattatore gabbia effector per estrusore HGX Lite V2 |
+| `DualSpaut_Duct.3mf` | Duct a doppia uscita, versione originale (ortografia del nome com'era nella sorgente) |
+| `DualSpaut_Duct_V2.3mf` | Duct a doppia uscita, V2 |
+| `DualSpaut_Duct_V3.3mf` | Duct a doppia uscita, V3 |
 
-### Versioni precedenti ([`models/`](models/))
+### Sorgenti CAD (`.step`)
 
 | File | Descrizione |
 |---|---|
-| `adlxmount_a.3mf` | Supporto ADXL (pezzo A), sostituito dal montaggio esterno sopra |
-| `adlxmount_b.3mf` | Supporto ADXL (pezzo B), sostituito dal montaggio esterno sopra |
-| `Q5_HGXLiteV2_Effector_5015FanSupport.3mf` | Supporto ventola 5015 precedente per l'effector HGX Lite V2 |
-| `Q5_HGXLiteV2_Effector_Cage.3mf` | Gabbia effector precedente per estrusore HGX Lite V2 |
+| `ADLX_Pobe_External_MountQ5_a.step` | Montaggio esterno sonde/ADXL — pezzo A (ortografia del nome com'era nella sorgente) |
+| `ADLX_Pobe_External_MountQ5_b.step` | Montaggio esterno sonde/ADXL — pezzo B |
+| `ADLX_Probe_External_Mount.step` | Montaggio esterno sonde/ADXL, pezzo A |
+| `ADLX_Probe_External_Mount_b.step` | Montaggio esterno sonde/ADXL, pezzo B |
+| `Cage_Adaptor.step` | Adattatore gabbia effector |
+| `Duct_Dualspout.step` | Duct a doppia uscita, versione originale |
+| `Duct_Dualspout_v2.step` | Duct a doppia uscita, V2 |
+| `Duct_Dualspout_v3.step` | Duct a doppia uscita, V3 |
+| `Effector_Cage_Adaptor_HGXLITE2_duct_dualspout_CFD_Ver.step` | Adattatore gabbia effector con duct a doppia uscita, versione CFD |
 
 Modelli esterni usati per le modifiche (non inclusi qui):
 
