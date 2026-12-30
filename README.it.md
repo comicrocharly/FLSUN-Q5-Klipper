@@ -12,7 +12,7 @@ stampate.
 > generico per Q5.** Geometria delta, `z_offset`, PID, input shaper e
 > bed mesh sono valori misurati su questa stampante (vedi
 > `config/printer.cfg`). I percorsi `serial:` e `virtual_sdcard` sono
-> specifici di questo host (KlipperPocket su Android) e vanno adattati
+> specifici di questo host (KlipPocket su Android) e vanno adattati
 > su qualsiasi altro host. In `printer.cfg` i valori calibrati
 > autorevoli sono nel blocco `SAVE_CONFIG` generato automaticamente in
 > fondo al file: i valori commentati nel corpo del file sono riferimenti
@@ -22,7 +22,7 @@ stampate.
 
 ```text
 config/    printer.cfg            ← configurazione attuale, tarata
-           printer-calibrato.cfg  ← bozza precedente, da non usare (vedi sotto)
+           printer-calibrato.cfg  ← versione calibrata precedente
 firmware/  klipper.bin            ← Klipper v0.14.0 precompilato (STM32F407)
 models/    HGXLiteV2_Effector/   ← pezzi effector attuali (.3mf + CAD .step)
            *.3mf                 ← pezzi ADXL / effector precedenti
@@ -40,7 +40,7 @@ plugins/   (non tracciato — vedi “Plugin”)
 | Sonda | Sonda a 3 pin sul socket Z+ (`!PC4`), `x_offset` −1.0, `y_offset` −3.0, `z_offset` 18.297 (da `SAVE_CONFIG`) |
 | Raffreddamento | Blower 5015 sull'effector (`[fan]`, PB1), ventola radiale hotend 4015 (`[heater_fan]`, PC14, parte a 50 °C), ventola 60 mm per il vano elettronica (nessuna sezione Klipper in `printer.cfg`) |
 | Input shaping | **ADXL345** su PE10 (`spi1`), shaper `mzv` 73.6 Hz (X) / `ei` 94.2 Hz (Y) |
-| Host usato qui | KlipperPocket su Android |
+| Host usato qui | KlipPocket su Android |
 
 ## Modifiche hardware
 
@@ -126,31 +126,22 @@ valori commentati nel corpo):
   `display_status`, `print_recovery`, `delta_calibrate`,
   `resonance_tester` (ADXL345).
 
-### Non usare `config/printer-calibrato.cfg`
-
-Bozza precedente conservata solo per cronologia. Differisce dalla
-configurazione attuale in quasi tutti i valori calibrati: 16
-microstep, torri a 1.1 A / estrusore a 0.55 A, `tuning_goal: silent`
-con la vecchia definizione motore `flsun_42shdc4047`,
-`rotation_distance` estrusore 5.7, offset sonda 0/0, bed mesh raggio
-95 con pps 1×1 e profilo `default_PLA`, shaper 91.4 / 96.4 Hz e
-`z_offset` 18.237. Quei numeri obsoleti sono quelli da cui prendevano
-valori le versioni precedenti di questo README.
-
 ### Ricalibrazione
 
-Solo dopo modifiche hardware/meccaniche. I valori sopra sono già
-misurati su questa macchina:
+Iniziare con `G28`, poi eseguire questi quattro passaggi, in quest'
+ordine, dopo modifiche hardware/meccaniche:
 
-```text
-G28 → DELTA_CALIBRATE → PROBE_CALIBRATE → BED_MESH_CALIBRATE →
-SHAPER_CALIBRATE → ENDSTOP_PHASE_CALIBRATE STEPPER=stepper_a/b/c →
-M303 E0 C8 / M303 C0 → SAVE_CONFIG
-```
+1. `PROBE_CALIBRATE` — determinare `z_offset` / posizione della sonda.
+2. `DELTA_CALIBRATE` — calibrare la geometria delta (`delta_radius`,
+   angoli, `position_endstop`).
+3. `PROBE_CALIBRATE` — ripeterlo: la ricalibrazione delta cambia la
+   geometria, quindi il precedente offset della sonda non vale più.
+4. `BED_MESH_CALIBRATE` — misurare la bed mesh con il nuovo offset
+   della sonda.
 
-Una nuova `DELTA_CALIBRATE` invalida la bed mesh. `SAVE_CONFIG`
-rigenera il blocco in fondo al file: non modificarlo a mano e non
-decommentare i valori obsoleti rimasti nel corpo del file.
+Poi `SAVE_CONFIG` per salvare i risultati. `SAVE_CONFIG` rigenera il
+blocco in fondo al file: non modificarlo a mano e non decommentare i
+valori obsoleti rimasti nel corpo del file.
 
 ## Plugin
 
@@ -164,7 +155,7 @@ effettivamente Klipper:
   ed eseguire il suo `install.sh` (crea i symlink di `autotune_tmc.py`,
   `motor_constants.py` e `motor_database.cfg` in `klippy/extras/` e
   riavvia Klipper).
-- **KlipperPocket (Android)**: `install.sh` richiede systemd/Moonraker
+- **KlipPocket (Android)**: `install.sh` richiede systemd/Moonraker
   e non si applica. Copiare (o linkare) manualmente gli stessi tre
   file in `klippy/extras/`.
 
