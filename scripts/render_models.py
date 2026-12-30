@@ -38,11 +38,9 @@ BASE_COLOR = (186, 198, 210)  # light grey-blue filament
 LIGHT = np.array([0.45, 0.45, 0.79])  # normalized, from upper-front-right
 LIGHT /= np.linalg.norm(LIGHT)
 
-PALETTE = [
-    (200, 60, 60), (60, 110, 200), (60, 170, 90), (230, 160, 40),
-    (150, 80, 200), (40, 170, 170), (220, 90, 160), (120, 120, 120),
-    (90, 180, 60), (200, 120, 40), (70, 200, 230), (180, 90, 200),
-]
+# Fallback for STEP solids whose presentation colour cannot be
+# recovered (the dominant STEP colour, "Acciaio - Satinato").
+DEFAULT_STEEL = (160, 160, 160)
 
 
 def slugify(name: str) -> str:
@@ -141,13 +139,103 @@ def parse_3mf(path: Path):
     return np.concatenate(all_verts), np.concatenate(all_faces)
 
 
+def parse_step_entities(path: Path):
+    """Parse a STEP file into {id: (type, body)} from its DATA section."""
+    text = Path(path).read_text()
+    return {int(m.group(1)): (m.group(2), m.group(3))
+            for m in re.finditer(r"#(\d+)=(\w+)\((.*?)\)\s*;", text, re.S)}
+
+
+def step_brep_colors(path: Path):
+    """Map brep ids to the presentation colours stored in the STEP file.
+
+    Follows STYLED_ITEM -> PRESENTATION_STYLE_ASSIGNMENT -> ... ->
+    FILL_AREA_STYLE_COLOUR -> COLOUR_RGB. Returns {id: (r, g, b)} with
+    components in 0..1.
+    """
+    ents = parse_step_entities(path)
+
+    def first_ref(body):
+        m = re.search(r"#(\d+)", body)
+        return int(m.group(1)) if m else None
+
+    def resolve_style(style_id):
+        seen, cur = set(), style_id
+        while cur and cur not in seen:
+            seen.add(cur)
+            typ, body = ents.get(cur, (None, None))
+            if typ == "COLOUR_RGB":
+                nums = re.findall(r"-?\d+\.?\d*", body)
+                return tuple(float(x) for x in nums[-3:])
+            cur = first_ref(body)
+            if cur is None:
+                return None
+        return None
+
+    colors = {}
+    for eid, (typ, body) in ents.items():
+        if typ == "STYLED_ITEM":
+            refs = [int(x) for x in re.findall(r"#(\d+)", body)]
+            if len(refs) >= 2:
+                color = resolve_style(refs[0])
+                if color:
+                    colors[refs[1]] = color
+    return colors
+
+
+def step_brep_signatures(path: Path):
+    """Map brep ids to a rotation/translation-invariant signature.
+
+    The signature is the sorted list of distances of the shell's
+    vertex points from their centroid. It is used to match tessellated
+    OCCT solids back to the breps they came from: the STEP reader
+    returns solids in no particular order and drops presentation
+    colours, but each solid keeps the vertex points of its brep.
+    """
+    from collections import deque
+    ents = parse_step_entities(path)
+
+    def refs(body):
+        return [int(x) for x in re.findall(r"#(\d+)", body)]
+
+    def cart_point(eid):
+        nums = re.findall(r"-?\d+\.?\d*(?:E[+-]?\d+)?", ents[eid][1])
+        return tuple(float(x) for x in nums[:3])
+
+    signatures = {}
+    for eid, (typ, body) in ents.items():
+        if typ not in ("MANIFOLD_SOLID_BREP", "BREP_WITH_VOIDS"):
+            continue
+        seen, queue, pts = set(), deque([refs(body)[0]]), []
+        while queue:
+            cur = queue.popleft()
+            if cur in seen or cur not in ents:
+                continue
+            seen.add(cur)
+            ctype, cbody = ents[cur]
+            if ctype == "VERTEX_POINT":
+                pts.append(cart_point(refs(cbody)[0]))
+                continue
+            queue.extend(refs(cbody))
+        if pts:
+            arr = np.array(pts)
+            signatures[eid] = np.sort(
+                np.linalg.norm(arr - arr.mean(axis=0), axis=1))
+    return signatures
+
+
 def load_step(path: Path, tolerance=0.4):
     """Tessellate a .step assembly with CadQuery (OCCT).
 
-    Returns a list of (verts, faces) meshes, one per solid, so the
-    assembly can be rendered with a distinct colour per part.
+    Returns a list of (verts, faces, color) meshes, one per solid,
+    coloured with the presentation colours stored in the STEP file
+    (matched back to their breps by vertex signature).
     """
     import cadquery as cq
+    from OCP.TopExp import TopExp_Explorer
+    from OCP.TopAbs import TopAbs_ShapeEnum
+    from OCP.BRep import BRep_Tool
+    from OCP.TopoDS import TopoDS
 
     shape = cq.importers.importStep(str(path))
     solids = []
@@ -170,6 +258,35 @@ def load_step(path: Path, tolerance=0.4):
             if gaps <= 50.0:
                 kept.append(solid)
         solids = kept
+    colors = step_brep_colors(path)
+    signatures = step_brep_signatures(path)
+
+    def solid_signature(solid):
+        exp = TopExp_Explorer(solid.wrapped, TopAbs_ShapeEnum.TopAbs_VERTEX)
+        pts = set()
+        while exp.More():
+            p = BRep_Tool.Pnt_s(TopoDS.Vertex_s(exp.Current()))
+            pts.add((round(p.X(), 4), round(p.Y(), 4), round(p.Z(), 4)))
+            exp.Next()
+        arr = np.array(sorted(pts))
+        return np.sort(np.linalg.norm(arr - arr.mean(axis=0), axis=1))
+
+    def solid_color(solid):
+        try:
+            sig = solid_signature(solid)
+        except Exception:
+            return DEFAULT_STEEL
+        best, best_d = None, np.inf
+        for brep_id, bsig in signatures.items():
+            if len(bsig) != len(sig):
+                continue
+            d = float(np.linalg.norm(sig - bsig))
+            if d < best_d:
+                best, best_d = brep_id, d
+        if best is not None and best_d < 1.0 and best in colors:
+            return tuple(round(c * 255) for c in colors[best])
+        return DEFAULT_STEEL
+
     meshes = []
     for solid in solids:
         verts, tris = solid.tessellate(tolerance)
@@ -178,6 +295,7 @@ def load_step(path: Path, tolerance=0.4):
         meshes.append((
             np.array([[v.x, v.y, v.z] for v in verts], dtype=float),
             np.array(tris, dtype=np.int64),
+            solid_color(solid),
         ))
     return meshes
 
@@ -315,24 +433,24 @@ def render_meshes(meshes, view, out_path: Path, rotation=(0.0, 0.0)):
 def render_assembly(path: Path, out_dir: Path):
     """Render top/front/side views of a single .step assembly file.
 
-    Each solid gets a distinct colour; the front view is rotated
-    -90 deg on Y and 180 deg on X so the whole effector is clearly
-    visible.
+    Each solid is coloured with the presentation colour stored in the
+    STEP file. The front view is rotated -90 deg on X and -90 deg on Y
+    so the whole effector is clearly visible.
     """
     dest = out_dir / slugify(path.name)
     dest.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     meshes = []
-    for i, (verts, faces) in enumerate(load_step(path)):
+    for verts, faces, color in load_step(path):
         # The assembly tessellates to ~1M faces; decimate per solid.
         verts, faces = decimate(verts, faces)
-        meshes.append((verts, faces, PALETTE[i % len(PALETTE)]))
+        meshes.append((verts, faces, color))
     print(f"{path.name}: {len(meshes)} solids, "
           f"{sum(len(m[1]) for m in meshes)} faces "
           f"(tessellated+decimated in {time.time() - t0:.1f}s)", flush=True)
     for view in ("top", "front", "side"):
         t1 = time.time()
-        rotation = (180.0, -90.0) if view == "front" else (0.0, 0.0)
+        rotation = (-90.0, -90.0) if view == "front" else (0.0, 0.0)
         render_meshes(meshes, view, dest / f"{view}.png", rotation=rotation)
         print(f"  {view}: {time.time() - t1:.1f}s", flush=True)
 
