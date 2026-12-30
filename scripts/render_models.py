@@ -13,10 +13,10 @@ orthographic.
 
 Only .3mf files are rendered (the print-ready models); .step CAD
 sources are skipped. .3mf files are parsed directly from their 3D
-XML (no external mesh library needed). Rendering is a smooth-shaded
-(Gouraud) supersampled rasterizer with a z-buffer on PIL -- no GPU /
-X server required. Sharp crease edges are drawn so the model stays
-defined without showing the mesh triangulation.
+XML (no external mesh library needed). Rendering is a flat-shaded,
+supersampled rasterizer with a z-buffer on PIL -- no GPU / X server
+required. Faces are shaded per-face and no triangle outlines are
+drawn, so only the solid is shown.
 """
 
 import re
@@ -27,7 +27,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 
 NS = "{http://schemas.microsoft.com/3dmanufacturing/core/2015/02}"
 PNS = "{http://schemas.microsoft.com/3dmanufacturing/production/2015/06}"
@@ -37,7 +37,6 @@ MARGIN = 80             # margin in high-res pixels
 BASE_COLOR = (186, 198, 210)  # light grey-blue filament
 LIGHT = np.array([0.45, 0.45, 0.79])  # normalized, from upper-front-right
 LIGHT /= np.linalg.norm(LIGHT)
-CREASE_COS = np.cos(np.radians(25.0))  # faces differing by >25 deg = crease
 
 PALETTE = [
     (200, 60, 60), (60, 110, 200), (60, 170, 90), (230, 160, 40),
@@ -221,46 +220,15 @@ CAMERA = {
 }
 
 # Per-model view overrides: (slug, view) -> (rot_x_deg, rot_y_deg).
-# The duct gallery photo is shown rotated 180 deg on X and 90 deg on Y.
-VIEW_ROTATIONS = {("dualspaut-duct-v3-3mf", "front"): (180.0, 90.0)}
-
-
-def vertex_normals(verts, faces):
-    """Area-weighted averaged normals per vertex (smooth shading)."""
-    tri = verts[faces]
-    fn = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
-    acc = np.zeros_like(verts)
-    np.add.at(acc, faces[:, 0], fn)
-    np.add.at(acc, faces[:, 1], fn)
-    np.add.at(acc, faces[:, 2], fn)
-    length = np.linalg.norm(acc, axis=1, keepdims=True)
-    return np.divide(acc, length, out=np.zeros_like(acc), where=length > 0)
-
-
-def crease_edges(rel, faces):
-    """Vertex-index pairs of sharp edges (dihedral angle > 25 deg),
-    plus boundary edges, so the model keeps definition without
-    showing the full mesh triangulation."""
-    tri = rel[faces]
-    fn = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
-    length = np.linalg.norm(fn, axis=1, keepdims=True)
-    fn = np.divide(fn, length, out=np.zeros_like(fn), where=length > 0)
-    edge_faces = {}
-    for fi, (a, b, c) in enumerate(faces):
-        for e in ((a, b), (b, c), (c, a)):
-            edge_faces.setdefault(tuple(sorted(e)), []).append(fi)
-    out = []
-    for (a, b), fis in edge_faces.items():
-        if len(fis) == 1 or float(fn[fis[0]] @ fn[fis[1]]) < CREASE_COS:
-            out.append((a, b))
-    return out
+# The duct gallery photo is shown rotated 25 deg on X and 90 deg on Y.
+VIEW_ROTATIONS = {("dualspaut-duct-v3-3mf", "front"): (25.0, 90.0)}
 
 
 def render_meshes(meshes, view, out_path: Path, rotation=(0.0, 0.0)):
     """Render a list of (verts, faces, color) meshes into one view.
 
-    Smooth (Gouraud) shading with a z-buffer, supersampled, with
-    sharp crease edges drawn afterwards for definition.
+    Flat shading with a z-buffer, supersampled. No triangle
+    outlines are drawn.
     """
     res = SIZE * SS
     cam = np.array(CAMERA[view], dtype=float)
@@ -299,14 +267,18 @@ def render_meshes(meshes, view, out_path: Path, rotation=(0.0, 0.0)):
 
     depth = np.full((res, res), np.inf)
     rgb = np.zeros((res, res, 3), dtype=np.float32)
-    projected = []
     for (verts, faces, color), rel in zip(meshes, rels):
         xs = rel @ u * scale + res / 2
         ys = res / 2 - rel @ v * scale
         zs = rel @ w
-        normals = vertex_normals(rel, faces)
-        projected.append((rel, xs, ys, zs, normals, faces, color))
-        for f in faces:
+        # Flat shading: one shade per face from its normal. No triangle
+        # outlines are drawn -- only the solid is shown.
+        tri = rel[faces]
+        fn = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+        flen = np.linalg.norm(fn, axis=1)
+        fn = fn / np.where(flen > 0, flen, 1.0)[:, None]
+        face_shade = 0.45 + 0.55 * np.clip(fn @ LIGHT, 0.0, 1.0)
+        for fi, f in enumerate(faces):
             x0, x1, x2 = xs[f]
             y0, y1, y2 = ys[f]
             xmin = max(0, int(np.floor(min(x0, x1, x2))))
@@ -327,41 +299,25 @@ def render_meshes(meshes, view, out_path: Path, rotation=(0.0, 0.0)):
             if not inside.any():
                 continue
             d = w0 * zs[f[0]] + w1 * zs[f[1]] + w2 * zs[f[2]]
-            n = (w0[..., None] * normals[f[0]] + w1[..., None] * normals[f[1]]
-                 + w2[..., None] * normals[f[2]])
-            n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-12
-            s = 0.4 + 0.6 * np.clip(n @ LIGHT, 0.0, 1.0)
             sub_d = depth[ymin:ymax + 1, xmin:xmax + 1]
             hit = inside & (d < sub_d)
             if hit.any():
                 sub_d[hit] = d[hit]
                 sub_rgb = rgb[ymin:ymax + 1, xmin:xmax + 1]
-                sub_rgb[hit] = np.array(color, dtype=np.float32) * s[hit, None]
+                sub_rgb[hit] = np.array(color, dtype=np.float32) * face_shade[fi]
 
     img_rgb = np.clip(rgb, 0, 255).astype(np.uint8)
     alpha = np.where(np.isfinite(depth), 255, 0).astype(np.uint8)
-    img = Image.fromarray(np.dstack([img_rgb, alpha]), "RGBA")
-    # Draw sharp crease edges (depth-tested at the midpoint) so the
-    # model stays defined without showing the mesh triangulation.
-    draw = ImageDraw.Draw(img)
-    tol = 0.005 * span
-    for rel, xs, ys, zs, normals, faces, color in projected:
-        for a, b in crease_edges(rel, faces):
-            mx = int(round((xs[a] + xs[b]) / 2))
-            my = int(round((ys[a] + ys[b]) / 2))
-            if not (0 <= mx < res and 0 <= my < res):
-                continue
-            if depth[my, mx] >= (zs[a] + zs[b]) / 2 - tol:
-                draw.line([(xs[a], ys[a]), (xs[b], ys[b])],
-                          fill=(30, 30, 30, 255), width=1)
-    img.resize((SIZE, SIZE), Image.LANCZOS).save(out_path)
+    Image.fromarray(np.dstack([img_rgb, alpha]), "RGBA").resize(
+        (SIZE, SIZE), Image.LANCZOS).save(out_path)
 
 
 def render_assembly(path: Path, out_dir: Path):
     """Render top/front/side views of a single .step assembly file.
 
     Each solid gets a distinct colour; the front view is rotated
-    120 deg on X so the whole effector is clearly visible.
+    -90 deg on Y and 180 deg on X so the whole effector is clearly
+    visible.
     """
     dest = out_dir / slugify(path.name)
     dest.mkdir(parents=True, exist_ok=True)
@@ -376,7 +332,7 @@ def render_assembly(path: Path, out_dir: Path):
           f"(tessellated+decimated in {time.time() - t0:.1f}s)", flush=True)
     for view in ("top", "front", "side"):
         t1 = time.time()
-        rotation = (120.0, 0.0) if view == "front" else (0.0, 0.0)
+        rotation = (180.0, -90.0) if view == "front" else (0.0, 0.0)
         render_meshes(meshes, view, dest / f"{view}.png", rotation=rotation)
         print(f"  {view}: {time.time() - t1:.1f}s", flush=True)
 
