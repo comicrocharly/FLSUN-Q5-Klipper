@@ -24,7 +24,7 @@ config/    printer.cfg            ← current, calibrated configuration
            printer-calibrato.cfg  ← previous calibrated version
 firmware/  klipper.bin            ← prebuilt Klipper v0.14.0 (STM32F407)
 models/    *.3mf + *.step         ← HGX Lite V2 effector parts (flat folder)
-docs/images/models/               ← top / front / side renders of the .3mf models
+docs/images/models/               ← top / front / side renders of the .3mf models and the effector assembly
 scripts/   render_models.py      ← regenerates the model views
 plugins/   (not tracked — see “Plugins”)
 ```
@@ -66,15 +66,43 @@ Every `.3mf` file has three rendered views — top, front and side —
 each taken from a slightly angled perspective, under
 `docs/images/models/<slug>/`. The gallery below shows the front view
 of the four featured `.3mf` models (the fan support, probe mount B,
-cage adaptor and the V3 duct): click a thumbnail to download the
-model file. Regenerate the views with `python3 scripts/render_models.py`.
+cage adaptor and the V3 duct) — top, front and side views, one row
+per model: click a thumbnail to download the model file. Regenerate
+the views with `python3 scripts/render_models.py`.
+
+### The whole modified effector
+
+<p align="center"><a href="models/Cage_Adaptor.step"><img src="docs/images/models/cage-adaptor-step/front.png" width="400" alt="Cage_Adaptor.step — the full modified effector assembly"></a></p>
+
+`Cage_Adaptor.step` is the whole modified effector as a single
+assembly (cage, duct, fan mount and probe mount together). Click the
+image to download the STEP file.
 
 <table>
+<tr><th align="left">Model</th><th>Top</th><th>Front</th><th>Side</th></tr>
 <tr>
-<td align="center"><a href="models/5015Fan_Support.3mf"><img src="docs/images/models/5015fan-support-3mf/front.png" width="150" alt="5015Fan_Support.3mf — front view"></a><br><code>5015Fan_Support.3mf</code></td>
-<td align="center"><a href="models/ADLX_Probe_External_MountQ5_b.3mf"><img src="docs/images/models/adlx-probe-external-mountq5-b-3mf/front.png" width="150" alt="ADLX_Probe_External_MountQ5_b.3mf — front view"></a><br><code>ADLX_Probe_External_MountQ5_b.3mf</code></td>
-<td align="center"><a href="models/Cage_Adaptor.3mf"><img src="docs/images/models/cage-adaptor-3mf/front.png" width="150" alt="Cage_Adaptor.3mf — front view"></a><br><code>Cage_Adaptor.3mf</code></td>
-<td align="center"><a href="models/DualSpaut_Duct_V3.3mf"><img src="docs/images/models/dualspaut-duct-v3-3mf/front.png" width="150" alt="DualSpaut_Duct_V3.3mf — front view"></a><br><code>DualSpaut_Duct_V3.3mf</code></td>
+<td><code>5015Fan_Support.3mf</code></td>
+<td align="center"><a href="models/5015Fan_Support.3mf"><img src="docs/images/models/5015fan-support-3mf/top.png" width="150" alt="5015Fan_Support.3mf — top view"></a></td>
+<td align="center"><a href="models/5015Fan_Support.3mf"><img src="docs/images/models/5015fan-support-3mf/front.png" width="150" alt="5015Fan_Support.3mf — front view"></a></td>
+<td align="center"><a href="models/5015Fan_Support.3mf"><img src="docs/images/models/5015fan-support-3mf/side.png" width="150" alt="5015Fan_Support.3mf — side view"></a></td>
+</tr>
+<tr>
+<td><code>ADLX_Probe_External_MountQ5_b.3mf</code></td>
+<td align="center"><a href="models/ADLX_Probe_External_MountQ5_b.3mf"><img src="docs/images/models/adlx-probe-external-mountq5-b-3mf/top.png" width="150" alt="ADLX_Probe_External_MountQ5_b.3mf — top view"></a></td>
+<td align="center"><a href="models/ADLX_Probe_External_MountQ5_b.3mf"><img src="docs/images/models/adlx-probe-external-mountq5-b-3mf/front.png" width="150" alt="ADLX_Probe_External_MountQ5_b.3mf — front view"></a></td>
+<td align="center"><a href="models/ADLX_Probe_External_MountQ5_b.3mf"><img src="docs/images/models/adlx-probe-external-mountq5-b-3mf/side.png" width="150" alt="ADLX_Probe_External_MountQ5_b.3mf — side view"></a></td>
+</tr>
+<tr>
+<td><code>Cage_Adaptor.3mf</code></td>
+<td align="center"><a href="models/Cage_Adaptor.3mf"><img src="docs/images/models/cage-adaptor-3mf/top.png" width="150" alt="Cage_Adaptor.3mf — top view"></a></td>
+<td align="center"><a href="models/Cage_Adaptor.3mf"><img src="docs/images/models/cage-adaptor-3mf/front.png" width="150" alt="Cage_Adaptor.3mf — front view"></a></td>
+<td align="center"><a href="models/Cage_Adaptor.3mf"><img src="docs/images/models/cage-adaptor-3mf/side.png" width="150" alt="Cage_Adaptor.3mf — side view"></a></td>
+</tr>
+<tr>
+<td><code>DualSpaut_Duct_V3.3mf</code></td>
+<td align="center"><a href="models/DualSpaut_Duct_V3.3mf"><img src="docs/images/models/dualspaut-duct-v3-3mf/top.png" width="150" alt="DualSpaut_Duct_V3.3mf — top view"></a></td>
+<td align="center"><a href="models/DualSpaut_Duct_V3.3mf"><img src="docs/images/models/dualspaut-duct-v3-3mf/front.png" width="150" alt="DualSpaut_Duct_V3.3mf — front view"></a></td>
+<td align="center"><a href="models/DualSpaut_Duct_V3.3mf"><img src="docs/images/models/dualspaut-duct-v3-3mf/side.png" width="150" alt="DualSpaut_Duct_V3.3mf — side view"></a></td>
 </tr>
 </table>
 
