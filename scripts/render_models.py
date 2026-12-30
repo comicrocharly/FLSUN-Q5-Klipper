@@ -434,8 +434,8 @@ def render_assembly(path: Path, out_dir: Path):
     """Render top/front/side views of a single .step assembly file.
 
     Each solid is coloured with the presentation colour stored in the
-    STEP file. The front view is rotated -90 deg on X and -90 deg on Y
-    so the whole effector is clearly visible.
+    STEP file. The views use the angled cameras only, so the effector
+    stays upright (no extra rotation).
     """
     dest = out_dir / slugify(path.name)
     dest.mkdir(parents=True, exist_ok=True)
@@ -450,8 +450,7 @@ def render_assembly(path: Path, out_dir: Path):
           f"(tessellated+decimated in {time.time() - t0:.1f}s)", flush=True)
     for view in ("top", "front", "side"):
         t1 = time.time()
-        rotation = (-90.0, -90.0) if view == "front" else (0.0, 0.0)
-        render_meshes(meshes, view, dest / f"{view}.png", rotation=rotation)
+        render_meshes(meshes, view, dest / f"{view}.png")
         print(f"  {view}: {time.time() - t1:.1f}s", flush=True)
 
 
