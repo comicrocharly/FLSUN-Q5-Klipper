@@ -61,7 +61,7 @@ plugins/   (not tracked — see “Plugins”)
 ## 3D models
 
 The `models/` folder holds the HGX Lite V2 effector parts in a single
-flat folder: 5 print-ready `.3mf` files and 7 `.step` CAD sources.
+flat folder: 5 print-ready `.3mf` files and 6 `.step` CAD sources.
 Every `.3mf` file has three rendered views — top, front and side —
 each taken from a slightly angled perspective, under
 `docs/images/models/<slug>/`. The gallery below shows the front view
@@ -98,7 +98,6 @@ model file. Regenerate the views with `python3 scripts/render_models.py`.
 | `ADLX_Probe_External_Mount_b.step` | External probe/ADXL mount, piece B |
 | `Cage_Adaptor.step` | Effector cage adapter |
 | `Duct_Dualspout_v3.step` | Dual-outlet duct, V3 |
-| `Effector_Cage_Adaptor_HGXLITE2_duct_dualspout_CFD_Ver.step` | Effector cage adaptor with dual-outlet duct, CFD version |
 
 External models used for the modifications (not included here):
 
