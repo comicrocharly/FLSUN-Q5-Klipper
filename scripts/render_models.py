@@ -43,6 +43,21 @@ LIGHT /= np.linalg.norm(LIGHT)
 # recovered (the dominant STEP colour, "Acciaio - Satinato").
 DEFAULT_STEEL = (160, 160, 160)
 
+# Colour overrides for the Cage_Adaptor.step assembly, keyed by brep
+# id (matched to OCCT solids by vertex signature). The printed parts
+# are shown in their real build colours instead of the CAD file's
+# generic presentation colours: plate (Q5_Basisplatte) in black
+# anodized aluminium, cage and 5015 fan support in white, 5015 fan
+# in black. The merged Duct_Dualspout_v3.step is recoloured black
+# in load_assembly.
+CAGE_COLOR_OVERRIDES = {
+    701: (52, 54, 58),    # Q5_Basisplatte (plate): black anodized aluminium
+    731: (242, 242, 242),  # 5015Fan_Support: white
+    734: (30, 30, 30),    # Radial_Fan_50x15 v8 (5015 fan): black
+    735: (242, 242, 242),  # Cage_Adaptor: white
+}
+DUCT_COLOR = (30, 30, 30)  # Duct_Dualspout_v3: black
+
 
 def slugify(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
@@ -225,12 +240,14 @@ def step_brep_signatures(path: Path):
     return signatures
 
 
-def load_step(path: Path, tolerance=0.4):
+def load_step(path: Path, tolerance=0.4, color_overrides=None):
     """Tessellate a .step assembly with CadQuery (OCCT).
 
     Returns a list of (verts, faces, color) meshes, one per solid,
     coloured with the presentation colours stored in the STEP file
-    (matched back to their breps by vertex signature).
+    (matched back to their breps by vertex signature). Brep ids in
+    color_overrides {brep_id: (r, g, b)} take precedence over the
+    stored presentation colours.
     """
     import cadquery as cq
     from OCP.TopExp import TopExp_Explorer
@@ -301,8 +318,11 @@ def load_step(path: Path, tolerance=0.4):
             d = float(np.linalg.norm(sig - bsig))
             if d < best_d:
                 best, best_d = brep_id, d
-        if best is not None and best_d < 1.0 and best in colors:
-            return tuple(round(c * 255) for c in colors[best])
+        if best is not None and best_d < 1.0:
+            if color_overrides and best in color_overrides:
+                return color_overrides[best]
+            if best in colors:
+                return tuple(round(c * 255) for c in colors[best])
         return DEFAULT_STEEL
 
     meshes = []
@@ -461,7 +481,7 @@ def load_assembly(path: Path, max_faces: int = 60_000):
     the assembly.
     """
     meshes = []
-    for verts, faces, color in load_step(path):
+    for verts, faces, color in load_step(path, color_overrides=CAGE_COLOR_OVERRIDES):
         # The assembly tessellates to ~1M faces; decimate per solid.
         verts, faces = decimate(verts, faces, max_faces=max_faces)
         meshes.append((verts, faces, color))
@@ -469,7 +489,7 @@ def load_assembly(path: Path, max_faces: int = 60_000):
     if duct.is_file():
         for verts, faces, color in load_step(duct):
             verts, faces = decimate(verts, faces, max_faces=max_faces)
-            meshes.append((verts, faces, color))
+            meshes.append((verts, faces, DUCT_COLOR))
         print(f"  merged {duct.name}", flush=True)
     return meshes
 
