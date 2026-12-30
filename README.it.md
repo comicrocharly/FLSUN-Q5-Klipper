@@ -67,11 +67,10 @@ sola cartella piatta: 5 file `.3mf` pronti per la stampa e 6 sorgenti
 CAD `.step`. Ogni file `.3mf` ha tre viste renderizzate — dall'alto,
 frontale e laterale — ciascuna presa da una angolazione prospettica
 leggermente inclinata, in `docs/images/models/<slug>/`. La galleria
-qui sotto mostra le viste dall'alto, frontale e laterale dei quattro
-modelli `.3mf` in evidenza (supporto ventola, montaggio sonde B,
-adattatore gabbia e duct V3) — una riga per modello: facendo clic
-su una miniatura si scarica il file del modello. Per rigenerare le
-viste: `python3 scripts/render_models.py`.
+qui sotto mostra la vista frontale dei quattro modelli `.3mf` in
+evidenza (supporto ventola, montaggio sonde B, adattatore gabbia e
+duct V3): facendo clic su una miniatura si scarica il file del modello.
+Per rigenerare le viste: `python3 scripts/render_models.py`.
 
 ### L'intero effector modificato
 
@@ -81,33 +80,12 @@ viste: `python3 scripts/render_models.py`.
 assieme (gabbia, duct, supporto ventola e montaggio sonde insieme).
 Facendo clic sull'immagine si scarica il file STEP.
 
-<table>
-<tr><th align="left">Modello</th><th>Vista dall'alto</th><th>Vista frontale</th><th>Vista laterale</th></tr>
-<tr>
-<td><code>5015Fan_Support.3mf</code></td>
-<td align="center"><a href="models/5015Fan_Support.3mf"><img src="docs/images/models/5015fan-support-3mf/top.png" width="150" alt="5015Fan_Support.3mf — vista dall'alto"></a></td>
-<td align="center"><a href="models/5015Fan_Support.3mf"><img src="docs/images/models/5015fan-support-3mf/front.png" width="150" alt="5015Fan_Support.3mf — vista frontale"></a></td>
-<td align="center"><a href="models/5015Fan_Support.3mf"><img src="docs/images/models/5015fan-support-3mf/side.png" width="150" alt="5015Fan_Support.3mf — vista laterale"></a></td>
-</tr>
-<tr>
-<td><code>ADLX_Probe_External_MountQ5_b.3mf</code></td>
-<td align="center"><a href="models/ADLX_Probe_External_MountQ5_b.3mf"><img src="docs/images/models/adlx-probe-external-mountq5-b-3mf/top.png" width="150" alt="ADLX_Probe_External_MountQ5_b.3mf — vista dall'alto"></a></td>
-<td align="center"><a href="models/ADLX_Probe_External_MountQ5_b.3mf"><img src="docs/images/models/adlx-probe-external-mountq5-b-3mf/front.png" width="150" alt="ADLX_Probe_External_MountQ5_b.3mf — vista frontale"></a></td>
-<td align="center"><a href="models/ADLX_Probe_External_MountQ5_b.3mf"><img src="docs/images/models/adlx-probe-external-mountq5-b-3mf/side.png" width="150" alt="ADLX_Probe_External_MountQ5_b.3mf — vista laterale"></a></td>
-</tr>
-<tr>
-<td><code>Cage_Adaptor.3mf</code></td>
-<td align="center"><a href="models/Cage_Adaptor.3mf"><img src="docs/images/models/cage-adaptor-3mf/top.png" width="150" alt="Cage_Adaptor.3mf — vista dall'alto"></a></td>
-<td align="center"><a href="models/Cage_Adaptor.3mf"><img src="docs/images/models/cage-adaptor-3mf/front.png" width="150" alt="Cage_Adaptor.3mf — vista frontale"></a></td>
-<td align="center"><a href="models/Cage_Adaptor.3mf"><img src="docs/images/models/cage-adaptor-3mf/side.png" width="150" alt="Cage_Adaptor.3mf — vista laterale"></a></td>
-</tr>
-<tr>
-<td><code>DualSpaut_Duct_V3.3mf</code></td>
-<td align="center"><a href="models/DualSpaut_Duct_V3.3mf"><img src="docs/images/models/dualspaut-duct-v3-3mf/top.png" width="150" alt="DualSpaut_Duct_V3.3mf — vista dall'alto"></a></td>
-<td align="center"><a href="models/DualSpaut_Duct_V3.3mf"><img src="docs/images/models/dualspaut-duct-v3-3mf/front.png" width="150" alt="DualSpaut_Duct_V3.3mf — vista frontale"></a></td>
-<td align="center"><a href="models/DualSpaut_Duct_V3.3mf"><img src="docs/images/models/dualspaut-duct-v3-3mf/side.png" width="150" alt="DualSpaut_Duct_V3.3mf — vista laterale"></a></td>
-</tr>
-</table>
+<p align="center">
+<a href="models/5015Fan_Support.3mf"><img src="docs/images/models/5015fan-support-3mf/front.png" width="150" alt="5015Fan_Support.3mf — vista frontale"></a>
+<a href="models/ADLX_Probe_External_MountQ5_b.3mf"><img src="docs/images/models/adlx-probe-external-mountq5-b-3mf/front.png" width="150" alt="ADLX_Probe_External_MountQ5_b.3mf — vista frontale"></a>
+<a href="models/Cage_Adaptor.3mf"><img src="docs/images/models/cage-adaptor-3mf/front.png" width="150" alt="Cage_Adaptor.3mf — vista frontale"></a>
+<a href="models/DualSpaut_Duct_V3.3mf"><img src="docs/images/models/dualspaut-duct-v3-3mf/front.png" width="150" alt="DualSpaut_Duct_V3.3mf — vista frontale"></a>
+</p>
 
 ### File `.3mf` pronti per la stampa
 

@@ -66,9 +66,8 @@ Every `.3mf` file has three rendered views — top, front and side —
 each taken from a slightly angled perspective, under
 `docs/images/models/<slug>/`. The gallery below shows the front view
 of the four featured `.3mf` models (the fan support, probe mount B,
-cage adaptor and the V3 duct) — top, front and side views, one row
-per model: click a thumbnail to download the model file. Regenerate
-the views with `python3 scripts/render_models.py`.
+cage adaptor and the V3 duct): click a thumbnail to download the
+model file. Regenerate the views with `python3 scripts/render_models.py`.
 
 ### The whole modified effector
 
@@ -78,33 +77,12 @@ the views with `python3 scripts/render_models.py`.
 assembly (cage, duct, fan mount and probe mount together). Click the
 image to download the STEP file.
 
-<table>
-<tr><th align="left">Model</th><th>Top</th><th>Front</th><th>Side</th></tr>
-<tr>
-<td><code>5015Fan_Support.3mf</code></td>
-<td align="center"><a href="models/5015Fan_Support.3mf"><img src="docs/images/models/5015fan-support-3mf/top.png" width="150" alt="5015Fan_Support.3mf — top view"></a></td>
-<td align="center"><a href="models/5015Fan_Support.3mf"><img src="docs/images/models/5015fan-support-3mf/front.png" width="150" alt="5015Fan_Support.3mf — front view"></a></td>
-<td align="center"><a href="models/5015Fan_Support.3mf"><img src="docs/images/models/5015fan-support-3mf/side.png" width="150" alt="5015Fan_Support.3mf — side view"></a></td>
-</tr>
-<tr>
-<td><code>ADLX_Probe_External_MountQ5_b.3mf</code></td>
-<td align="center"><a href="models/ADLX_Probe_External_MountQ5_b.3mf"><img src="docs/images/models/adlx-probe-external-mountq5-b-3mf/top.png" width="150" alt="ADLX_Probe_External_MountQ5_b.3mf — top view"></a></td>
-<td align="center"><a href="models/ADLX_Probe_External_MountQ5_b.3mf"><img src="docs/images/models/adlx-probe-external-mountq5-b-3mf/front.png" width="150" alt="ADLX_Probe_External_MountQ5_b.3mf — front view"></a></td>
-<td align="center"><a href="models/ADLX_Probe_External_MountQ5_b.3mf"><img src="docs/images/models/adlx-probe-external-mountq5-b-3mf/side.png" width="150" alt="ADLX_Probe_External_MountQ5_b.3mf — side view"></a></td>
-</tr>
-<tr>
-<td><code>Cage_Adaptor.3mf</code></td>
-<td align="center"><a href="models/Cage_Adaptor.3mf"><img src="docs/images/models/cage-adaptor-3mf/top.png" width="150" alt="Cage_Adaptor.3mf — top view"></a></td>
-<td align="center"><a href="models/Cage_Adaptor.3mf"><img src="docs/images/models/cage-adaptor-3mf/front.png" width="150" alt="Cage_Adaptor.3mf — front view"></a></td>
-<td align="center"><a href="models/Cage_Adaptor.3mf"><img src="docs/images/models/cage-adaptor-3mf/side.png" width="150" alt="Cage_Adaptor.3mf — side view"></a></td>
-</tr>
-<tr>
-<td><code>DualSpaut_Duct_V3.3mf</code></td>
-<td align="center"><a href="models/DualSpaut_Duct_V3.3mf"><img src="docs/images/models/dualspaut-duct-v3-3mf/top.png" width="150" alt="DualSpaut_Duct_V3.3mf — top view"></a></td>
-<td align="center"><a href="models/DualSpaut_Duct_V3.3mf"><img src="docs/images/models/dualspaut-duct-v3-3mf/front.png" width="150" alt="DualSpaut_Duct_V3.3mf — front view"></a></td>
-<td align="center"><a href="models/DualSpaut_Duct_V3.3mf"><img src="docs/images/models/dualspaut-duct-v3-3mf/side.png" width="150" alt="DualSpaut_Duct_V3.3mf — side view"></a></td>
-</tr>
-</table>
+<p align="center">
+<a href="models/5015Fan_Support.3mf"><img src="docs/images/models/5015fan-support-3mf/front.png" width="150" alt="5015Fan_Support.3mf — front view"></a>
+<a href="models/ADLX_Probe_External_MountQ5_b.3mf"><img src="docs/images/models/adlx-probe-external-mountq5-b-3mf/front.png" width="150" alt="ADLX_Probe_External_MountQ5_b.3mf — front view"></a>
+<a href="models/Cage_Adaptor.3mf"><img src="docs/images/models/cage-adaptor-3mf/front.png" width="150" alt="Cage_Adaptor.3mf — front view"></a>
+<a href="models/DualSpaut_Duct_V3.3mf"><img src="docs/images/models/dualspaut-duct-v3-3mf/front.png" width="150" alt="DualSpaut_Duct_V3.3mf — front view"></a>
+</p>
 
 ### Print-ready `.3mf` files
 
