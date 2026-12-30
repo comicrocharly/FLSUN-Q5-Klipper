@@ -242,22 +242,39 @@ def load_step(path: Path, tolerance=0.4):
     for val in shape.vals():
         solids.extend(val.Solids() if hasattr(val, "Solids") else [val])
     # Some STEP exports contain duplicate instances of a part placed far
-    # from the main assembly (e.g. >100 mm away). Keep only solids in the
-    # main cluster: within 50 mm of the largest solid's bounding box.
+    # from the main assembly. Keep only the main connected cluster:
+    # solids whose bounding boxes are within 20 mm of each other form
+    # one component, and only the component with the largest total
+    # volume is kept. (Comparing against the single largest solid's
+    # bounding box wrongly dropped parts below it, e.g. the plate.)
     if len(solids) > 1:
-        largest = max(solids, key=lambda s: s.Volume())
-        bb = largest.BoundingBox()
-        kept = []
-        for solid in solids:
-            sbb = solid.BoundingBox()
-            gaps = max(
-                bb.xmin - sbb.xmax, sbb.xmin - bb.xmax,
-                bb.ymin - sbb.ymax, sbb.ymin - bb.ymax,
-                bb.zmin - sbb.zmax, sbb.zmin - bb.zmax,
-            )
-            if gaps <= 50.0:
-                kept.append(solid)
-        solids = kept
+        bboxes = [s.BoundingBox() for s in solids]
+        parent = list(range(len(solids)))
+
+        def find(x):
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+
+        for i in range(len(solids)):
+            for j in range(i + 1, len(solids)):
+                a, b = bboxes[i], bboxes[j]
+                gaps = max(
+                    a.xmin - b.xmax, b.xmin - a.xmax,
+                    a.ymin - b.ymax, b.ymin - a.ymax,
+                    a.zmin - b.zmax, b.zmin - a.zmax,
+                )
+                if gaps <= 20.0:
+                    ra, rb = find(i), find(j)
+                    if ra != rb:
+                        parent[ra] = rb
+        components = {}
+        for i in range(len(solids)):
+            components.setdefault(find(i), []).append(i)
+        main = max(components.values(),
+                   key=lambda idxs: sum(solids[i].Volume() for i in idxs))
+        solids = [solids[i] for i in main]
     colors = step_brep_colors(path)
     signatures = step_brep_signatures(path)
 
@@ -361,13 +378,17 @@ def render_meshes(meshes, view, out_path: Path, rotation=(0.0, 0.0)):
     lo = np.min([m[0].min(axis=0) for m in meshes], axis=0)
     hi = np.max([m[0].max(axis=0) for m in meshes], axis=0)
     center = (lo + hi) / 2.0
-    if rotation != (0.0, 0.0):
-        rx, ry = np.radians(rotation)
+    if len(rotation) == 2:
+        rotation = (*rotation, 0.0)
+    if any(rotation):
+        rx, ry, rz = np.radians(rotation)
         rot_x = np.array([[1, 0, 0], [0, np.cos(rx), -np.sin(rx)],
                           [0, np.sin(rx), np.cos(rx)]])
         rot_y = np.array([[np.cos(ry), 0, np.sin(ry)], [0, 1, 0],
                           [-np.sin(ry), 0, np.cos(ry)]])
-        rot = rot_y @ rot_x
+        rot_z = np.array([[np.cos(rz), -np.sin(rz), 0],
+                          [np.sin(rz), np.cos(rz), 0], [0, 0, 1]])
+        rot = rot_z @ rot_y @ rot_x
     else:
         rot = None
 
@@ -434,10 +455,11 @@ def render_assembly(path: Path, out_dir: Path):
     """Render top/front/side views of a single .step assembly file.
 
     Each solid is coloured with the presentation colour stored in the
-    STEP file. The front view is turned 180 deg about the vertical
-    (Z) axis -- as (180, 180) in the X/Y rotation convention -- so the
-    camera sees the front of the effector instead of its back, while
-    the model stays upright.
+    STEP file. The front view is turned 200 deg about the vertical
+    (Z) axis so the camera sees the front of the effector instead of
+    its back, while the model stays upright. If a sibling
+    Duct_Dualspout_v3.step exists (same coordinate system, hanging
+    below the plate) it is merged into the assembly.
     """
     dest = out_dir / slugify(path.name)
     dest.mkdir(parents=True, exist_ok=True)
@@ -447,12 +469,18 @@ def render_assembly(path: Path, out_dir: Path):
         # The assembly tessellates to ~1M faces; decimate per solid.
         verts, faces = decimate(verts, faces)
         meshes.append((verts, faces, color))
+    duct = path.parent / "Duct_Dualspout_v3.step"
+    if duct.is_file():
+        for verts, faces, color in load_step(duct):
+            verts, faces = decimate(verts, faces)
+            meshes.append((verts, faces, color))
+        print(f"  merged {duct.name}", flush=True)
     print(f"{path.name}: {len(meshes)} solids, "
           f"{sum(len(m[1]) for m in meshes)} faces "
           f"(tessellated+decimated in {time.time() - t0:.1f}s)", flush=True)
     for view in ("top", "front", "side"):
         t1 = time.time()
-        rotation = (180.0, 180.0) if view == "front" else (0.0, 0.0)
+        rotation = (0.0, 0.0, 200.0) if view == "front" else (0.0, 0.0)
         render_meshes(meshes, view, dest / f"{view}.png", rotation=rotation)
         print(f"  {view}: {time.time() - t1:.1f}s", flush=True)
 
