@@ -19,6 +19,7 @@ required. Faces are shaded per-face and no triangle outlines are
 drawn, so only the solid is shown.
 """
 
+import json
 import re
 import sys
 import time
@@ -451,36 +452,73 @@ def render_meshes(meshes, view, out_path: Path, rotation=(0.0, 0.0)):
         (SIZE, SIZE), Image.LANCZOS).save(out_path)
 
 
-def render_assembly(path: Path, out_dir: Path):
-    """Render top/front/side views of a single .step assembly file.
+def load_assembly(path: Path, max_faces: int = 60_000):
+    """Load a .step assembly as decimated (verts, faces, color) meshes.
 
-    Each solid is coloured with the presentation colour stored in the
-    STEP file. The front view is turned 180 deg about the vertical
-    (Z) axis so the camera sees the front of the effector instead of
-    its back, and tilted -20 deg on X. If a sibling
-    Duct_Dualspout_v3.step exists (same coordinate system, hanging
-    below the plate) it is merged into the assembly.
+    Each solid is coloured with the presentation colour stored in
+    the STEP file. If a sibling Duct_Dualspout_v3.step exists (same
+    coordinate system, hanging below the plate) it is merged into
+    the assembly.
     """
-    dest = out_dir / slugify(path.name)
-    dest.mkdir(parents=True, exist_ok=True)
-    t0 = time.time()
     meshes = []
     for verts, faces, color in load_step(path):
         # The assembly tessellates to ~1M faces; decimate per solid.
-        verts, faces = decimate(verts, faces)
+        verts, faces = decimate(verts, faces, max_faces=max_faces)
         meshes.append((verts, faces, color))
     duct = path.parent / "Duct_Dualspout_v3.step"
     if duct.is_file():
         for verts, faces, color in load_step(duct):
-            verts, faces = decimate(verts, faces)
+            verts, faces = decimate(verts, faces, max_faces=max_faces)
             meshes.append((verts, faces, color))
         print(f"  merged {duct.name}", flush=True)
+    return meshes
+
+
+def load_orientations():
+    """Load saved front-view orientations from the browser tool.
+
+    Returns {slug: {"front": (rx, ry, rz)}} from
+    docs/preview/orientations.json (written by the orientation
+    viewer). Missing or malformed file -> empty dict, so the
+    built-in defaults in VIEW_ROTATIONS / render_assembly apply.
+    """
+    path = Path(__file__).resolve().parent.parent / "docs" / "preview" / "orientations.json"
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for slug, views in data.items():
+        if not isinstance(views, dict):
+            continue
+        for view, rot in views.items():
+            try:
+                rot = tuple(float(a) for a in rot)
+            except (TypeError, ValueError):
+                continue
+            out.setdefault(slug, {})[view] = rot
+    return out
+
+
+def render_assembly(path: Path, out_dir: Path):
+    """Render top/front/side views of a single .step assembly file.
+
+    The front view uses the orientation saved with the browser
+    orientation tool (docs/preview/orientations.json) when present,
+    otherwise a 180 deg turn about the vertical (Z) axis plus a
+    -20 deg tilt on X.
+    """
+    dest = out_dir / slugify(path.name)
+    dest.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    meshes = load_assembly(path)
     print(f"{path.name}: {len(meshes)} solids, "
           f"{sum(len(m[1]) for m in meshes)} faces "
           f"(tessellated+decimated in {time.time() - t0:.1f}s)", flush=True)
+    saved = load_orientations().get(slugify(path.name), {})
     for view in ("top", "front", "side"):
         t1 = time.time()
-        rotation = (-20.0, 0.0, 180.0) if view == "front" else (0.0, 0.0)
+        rotation = saved.get(view, (-20.0, 0.0, 180.0) if view == "front" else (0.0, 0.0))
         render_meshes(meshes, view, dest / f"{view}.png", rotation=rotation)
         print(f"  {view}: {time.time() - t1:.1f}s", flush=True)
 
@@ -498,6 +536,7 @@ def main():
         p for p in models_dir.iterdir()
         if p.suffix.lower() == ".3mf" and p.is_file()
     )
+    saved = load_orientations()
     for path in files:
         slug = slugify(path.name)
         dest = out_dir / slug
@@ -509,9 +548,9 @@ def main():
               f"(loaded+decimated in {time.time() - t0:.1f}s)", flush=True)
         for view in ("top", "front", "side"):
             t1 = time.time()
+            rotation = saved.get(slug, {}).get(view, VIEW_ROTATIONS.get((slug, view), (0.0, 0.0)))
             render_meshes([(verts, faces, BASE_COLOR)], view,
-                          dest / f"{view}.png",
-                          rotation=VIEW_ROTATIONS.get((slug, view), (0.0, 0.0)))
+                          dest / f"{view}.png", rotation=rotation)
             print(f"  {view}: {time.time() - t1:.1f}s", flush=True)
 
 
